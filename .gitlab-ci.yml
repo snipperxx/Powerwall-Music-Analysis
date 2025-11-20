@@ -9,12 +9,10 @@ build-and-push:
   variables:
     IMAGE_TAG: $DO_REGISTRY_NAME/powerwall:latest
   before_script:
-    # Log in to DigitalOcean Registry using the Token as both user and password
     - docker login -u $DO_REGISTRY_TOKEN -p $DO_REGISTRY_TOKEN $DO_REGISTRY_URL
   script:
-    # Build the Docker image
-    - docker build -t $IMAGE_TAG .
-    # Push to DigitalOcean
+    - docker build -t $IMAGE_TAG ./frontend
+    
     - docker push $IMAGE_TAG
   only:
-    - main  # Only run when pushing to main branch
+    - main
