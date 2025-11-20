@@ -4,16 +4,33 @@ stages:
 build-and-push:
   image: docker:latest
   services:
-    - docker:dind
+    - name: docker:dind
+      # Explicitly disable TLS in the service command if needed, 
+      # but usually the variables below are enough.
+      command: ["--tls=false"]
+
   stage: build
   variables:
+    # 1. Point to your specific registry image name
     IMAGE_TAG: $DO_REGISTRY_NAME/powerwall:latest
-  before_script:
-    - docker login -u $DO_REGISTRY_TOKEN -p $DO_REGISTRY_TOKEN $DO_REGISTRY_URL
-  script:
-    - docker build -t $IMAGE_TAG ./frontend
     
+    # 2. CRITICAL FIXES FOR DOCKER CONNECTION:
+    # Disable TLS certificate generation
+    DOCKER_TLS_CERTDIR: ""
+    # Force the connection over TCP port 2375 (non-TLS)
+    DOCKER_HOST: "tcp://docker:2375"
+    # Use the standard overlay driver
+    DOCKER_DRIVER: overlay2
+
+  before_script:
+    # The docker login command
+    - docker login -u $DO_REGISTRY_TOKEN -p $DO_REGISTRY_TOKEN $DO_REGISTRY_URL
+  
+  script:
+    # Build from the frontend directory
+    - docker build -t $IMAGE_TAG ./frontend
     - docker push $IMAGE_TAG
+  
   only:
     - main
     - v0.1
