@@ -60,7 +60,6 @@ Thumbs.db
 htmlcov/
 
 # Data files
-data/
 *.parquet
 *.csv
 *.h5
