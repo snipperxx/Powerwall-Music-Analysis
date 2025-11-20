@@ -16,3 +16,4 @@ build-and-push:
     - docker push $IMAGE_TAG
   only:
     - main
+    - v0.1
