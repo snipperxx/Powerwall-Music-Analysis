@@ -2,35 +2,25 @@ stages:
   - build
 
 build-and-push:
-  image: docker:latest
-  services:
-    - name: docker:dind
-      # Explicitly disable TLS in the service command if needed, 
-      # but usually the variables below are enough.
-      command: ["--tls=false"]
-
   stage: build
+  image:
+    name: gcr.io/kaniko-project/executor:v1.14.0-debug
+    entrypoint: [""]
   variables:
-    # 1. Point to your specific registry image name
+    # Define your image tag
     IMAGE_TAG: $DO_REGISTRY_NAME/powerwall:latest
-    
-    # 2. CRITICAL FIXES FOR DOCKER CONNECTION:
-    # Disable TLS certificate generation
-    DOCKER_TLS_CERTDIR: ""
-    # Force the connection over TCP port 2375 (non-TLS)
-    DOCKER_HOST: "tcp://localhost:2375"
-    # Use the standard overlay driver
-    DOCKER_DRIVER: overlay2
-
-  before_script:
-    # The docker login command
-    - docker login -u $DO_REGISTRY_TOKEN -p $DO_REGISTRY_TOKEN $DO_REGISTRY_URL
-  
   script:
-    # Build from the frontend directory
-    - docker build -t $IMAGE_TAG ./frontend
-    - docker push $IMAGE_TAG
-  
+    # 1. Create the Docker config file for DigitalOcean Authentication
+    - echo "{\"auths\":{\"registry.digitalocean.com\":{\"auth\":\"$(echo -n $DO_REGISTRY_TOKEN:$DO_REGISTRY_TOKEN | base64)\"}}}" > /kaniko/.docker/config.json
+    
+    # 2. Run Kaniko Build
+    # --context: Where is the folder? (./frontend)
+    # --dockerfile: Where is the Dockerfile? (./frontend/Dockerfile)
+    # --destination: Where to push? (DigitalOcean)
+    - /kaniko/executor
+      --context "${CI_PROJECT_DIR}/frontend"
+      --dockerfile "${CI_PROJECT_DIR}/frontend/Dockerfile"
+      --destination "${IMAGE_TAG}"
   only:
     - main
     - v0.1
