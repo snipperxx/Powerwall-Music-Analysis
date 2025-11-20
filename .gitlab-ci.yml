@@ -7,16 +7,22 @@ build-and-push:
     name: gcr.io/kaniko-project/executor:v1.14.0-debug
     entrypoint: [""]
   variables:
-    # Define your image tag
     IMAGE_TAG: $DO_REGISTRY_NAME/powerwall:latest
   script:
-    # 1. Create the Docker config file for DigitalOcean Authentication
-    - echo "{\"auths\":{\"registry.digitalocean.com\":{\"auth\":\"$(echo -n $DO_REGISTRY_TOKEN:$DO_REGISTRY_TOKEN | base64)\"}}}" > /kaniko/.docker/config.json
-    
-    # 2. Run Kaniko Build
-    # --context: Where is the folder? (./frontend)
-    # --dockerfile: Where is the Dockerfile? (./frontend/Dockerfile)
-    # --destination: Where to push? (DigitalOcean)
+    # 1. Prepare the Docker config folder
+    - mkdir -p /kaniko/.docker
+
+    # 2. Create the AUTH string explicitly (using -w 0 to prevent newlines)
+    # DigitalOcean uses the Token as both username and password
+    - AUTH=$(echo -n "$DO_REGISTRY_TOKEN:$DO_REGISTRY_TOKEN" | base64 -w 0)
+
+    # 3. Write the config file using the calculated AUTH string
+    - echo "{\"auths\":{\"registry.digitalocean.com\":{\"auth\":\"$AUTH\"}}}" > /kaniko/.docker/config.json
+
+    # 4. Debug: Check if the file looks correct (optional, safe to remove later)
+    - cat /kaniko/.docker/config.json
+
+    # 5. Run Kaniko
     - /kaniko/executor
       --context "${CI_PROJECT_DIR}/frontend"
       --dockerfile "${CI_PROJECT_DIR}/frontend/Dockerfile"
