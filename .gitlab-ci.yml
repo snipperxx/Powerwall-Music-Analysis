@@ -18,7 +18,7 @@ build-and-push:
     # Disable TLS certificate generation
     DOCKER_TLS_CERTDIR: ""
     # Force the connection over TCP port 2375 (non-TLS)
-    DOCKER_HOST: "tcp://docker:2375"
+    DOCKER_HOST: "tcp://localhost:2375"
     # Use the standard overlay driver
     DOCKER_DRIVER: overlay2
 
