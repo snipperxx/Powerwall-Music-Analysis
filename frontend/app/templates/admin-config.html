@@ -1,0 +1,76 @@
+{% extends "admin.html" %}
+{% block title %}admin - config{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+
+<div class="admin-container">
+    <!-- Nav -->
+    <div class="admin-nav">
+        <a href="{{ url_for('admin.admin_dashboard') }}" class="nav-link">Dashboard</a>
+        <span class="nav-separator">/</span>
+        <span class="nav-current">Configuration</span>
+    </div>
+
+    <div class="config-section" style="margin-bottom: 1rem;">
+        <div class="add-config-form">
+            <div class="form-group">
+                <label>Variable Name (Key)</label>
+                <input type="text" id="cfgKey" class="form-input" placeholder="e.g. MAX_USERS">
+            </div>
+            <div class="form-group">
+                <label>Value</label>
+                <input type="text" id="cfgVal" class="form-input" placeholder="e.g. 50">
+            </div>
+            <button id="saveConfigBtn" class="btn-primary">Set Variable</button>
+        </div>
+    </div>
+
+    <div class="config-section">
+        <div class="config-table-wrapper">
+            <table class="config-table">
+                <thead>
+                    <tr>
+                        <th>Key</th>
+                        <th>Current Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for key, value in env.items() %}
+                    <tr>
+                        <td class="key-col">{{ key }}</td>
+                        <td class="val-col">{{ value }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('saveConfigBtn').onclick = async () => {
+        const key = document.getElementById('cfgKey').value;
+        const val = document.getElementById('cfgVal').value;
+        
+        if(!key || !val) return alert('Please fill both fields');
+
+        try {
+            const form = new FormData();
+            form.append('key', key);
+            form.append('value', val);
+
+            const res = await fetch('/admin/config', { method: 'POST', body: form });
+            const data = await res.json();
+            
+            if(data.status === 'success') {
+                window.location.reload();
+            } else {
+                alert('Error saving config');
+            }
+        } catch(e) {
+            alert('Network error');
+        }
+    };
+</script>
+{% endblock %}

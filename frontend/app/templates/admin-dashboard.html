@@ -1,0 +1,85 @@
+{% extends "admin.html" %}
+
+{% block title %}admin - dashboard{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+
+<div class="admin-container">
+    <div class="admin-header">
+        <a href="{{ url_for('admin.admin_dashboard') }}" class="nav-link">Dashboard</a>
+        <div class="header-meta">
+            {{ system.server_time }} • Python {{ system.python_version }} • DB:
+            <span class="{{ 'db-online' if db_stats.status == 'Online' else 'db-offline' }}">
+                {{ db_stats.status }}
+            </span>
+        </div>
+    </div>
+
+
+    <h2 style="font-size: 0.9rem; color: var(--text-gray); margin-bottom: 1rem; text-transform: uppercase;">Tools & Management</h2>
+    <div class="dashboard-grid">
+        <a href="{{ url_for('admin.admin_database') }}" class="dash-card">
+            <div class="card-title">🗄️ Database Explorer</div>
+            <p class="card-desc">Query <strong>page_visits</strong>, users, and server_stats.</p>
+            <span class="card-action">Open Tool &rarr;</span>
+        </a>
+
+        <a href="{{ url_for('admin.admin_logs') }}" class="dash-card">
+            <div class="card-title">⚠️ System Logs</div>
+            <p class="card-desc">View server events, errors, and debug information.</p>
+            <span class="card-action">View Logs &rarr;</span>
+        </a>
+
+        <a href="{{ url_for('admin.admin_config') }}" class="dash-card">
+            <div class="card-title">⚙️ Configuration</div>
+            <p class="card-desc">Manage environment variables and runtime settings.</p>
+            <span class="card-action">Manage Config &rarr;</span>
+        </a>
+    </div>
+
+    <!-- Section 1: Analytics -->
+    <h2 style="font-size: 0.9rem; color: var(--text-gray); margin-top: 1rem; margin-bottom: 1rem; text-transform: uppercase;">Traffic Analytics</h2>
+    
+    <!-- Stats Cards -->
+    <div class="dashboard-grid" style="margin-bottom: 2rem;">
+        <div class="dash-card stat-card">
+            <div class="stat-value">{{ stats.users }}</div>
+            <div class="stat-label">Active Users Now</div>
+        </div>
+        <div class="dash-card stat-card">
+            <div class="stat-value">{{ db_stats.today_visits }}</div>
+            <div class="stat-label">Page Views Today</div>
+        </div>
+        <div class="dash-card stat-card">
+            <div class="stat-value">{{ db_stats.total_visits }}</div>
+            <div class="stat-label">Total Page Views</div>
+        </div>
+    </div>
+
+    <!-- Top Pages Table -->
+    {% if db_stats.top_pages %}
+    <div class="config-section">
+        <div class="config-table-wrapper">
+            <table class="config-table">
+                <thead>
+                    <tr>
+                        <th>Most Popular Pages</th>
+                        <th>Total Visits</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in db_stats.top_pages %}
+                    <tr>
+                        <td style="color: var(--accent);">{{ row[0] }}</td>
+                        <td class="val-col">{{ row[1] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

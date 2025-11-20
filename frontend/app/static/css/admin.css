@@ -1,0 +1,525 @@
+/* static/css/admin.css */
+
+/* --- 1. Variables & Reset --- */
+:root {
+    /* Colors */
+    --bg-dark: #050505;
+    --bg-panel: #0a0a0a;
+    --white: #ffffff;
+    --gray: #333333;
+    --text-gray: #888;
+    --border-color: rgba(255, 255, 255, 0.1);
+    
+    /* Accents */
+    --accent: #00ff88;
+    --accent-dim: rgba(0, 255, 136, 0.1);
+    --accent-secondary: #ff0088;
+
+    /* Typography */
+    --font-mono: 'ibm plex mono', monospace;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    cursor: none; /* Custom cursor active */
+}
+
+body {
+    background: var(--bg-dark);
+    color: var(--white);
+    font-family: var(--font-mono);
+    text-transform: lowercase;
+    overflow-x: hidden;
+}
+
+main { min-height: 100vh; }
+
+/* --- 2. Global UI Components --- */
+
+/* Buttons */
+.btn-primary, .btn-secondary {
+    padding: 0.6rem 1.2rem;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    border: none;
+    transition: background 0.2s;
+}
+
+.btn-primary {
+    background: var(--white);
+    color: #000;
+    font-weight: 600;
+}
+.btn-primary:hover { background: var(--accent); }
+
+.btn-secondary {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--white);
+}
+.btn-secondary:hover { background: rgba(255,255,255,0.1); }
+
+/* Forms */
+.form-input {
+    background: #000;
+    border: 1px solid var(--border-color);
+    color: var(--white);
+    padding: 0.8rem;
+    font-family: var(--font-mono);
+    border-radius: 4px;
+    outline: none;
+}
+.form-input:focus { border-color: var(--accent); }
+
+/* Custom Cursor */
+.cursor, .cursor-note {
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    mix-blend-mode: difference;
+    will-change: transform;
+    z-index: 9999;
+}
+
+.cursor {
+    width: 20px; height: 20px;
+    border: 2px solid var(--white);
+    border-radius: 0 50% 50% 50%;
+    transform: translate(-50%, -50%);
+    transition: width 0.3s, height 0.3s, opacity 0.3s;
+}
+.cursor.active { width: 40px; height: 40px; }
+.cursor.hidden { opacity: 0; }
+
+.cursor-note {
+    font-size: 24px; opacity: 0;
+    transform: translate(-50%, -50%);
+    transition: opacity 0.3s;
+}
+.cursor-note.visible { opacity: 1; }
+
+/* --- 3. Layout & Navigation --- */
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 4rem;
+}
+
+/* Main Header */
+.main-header {
+    position: fixed; top: 0; left: 0; width: 100%;
+    z-index: 1000;
+    padding: 1.5rem 0;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.main-header .container { display: flex; justify-content: space-between; align-items: center; }
+
+.logo {
+    font-size: 1.5rem; font-weight: 600; color: var(--white);
+    letter-spacing: 0.05em; display: flex; align-items: center; gap: 0.75rem;
+}
+.logo img { height: 36px; width: auto; }
+
+.main-nav ul { list-style: none; display: flex; gap: 2rem; }
+.main-nav a { color: rgba(255, 255, 255, 0.7); transition: color 0.3s; }
+.main-nav a:hover { color: var(--white); }
+
+/* Admin Wrapper */
+.admin-container {
+    /* Padding top accounts for fixed header */
+    padding: 120px 2rem 2rem 2rem;
+    
+    /* Change height to min-height and allow scrolling */
+    min-height: 100vh;
+    height: auto; 
+    overflow-y: auto;
+    
+    background: var(--bg-dark);
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-nav { margin-bottom: 1rem; display: flex; gap: 1rem; align-items: center; flex-shrink: 0; }
+.nav-link { color: var(--text-gray); text-decoration: none; font-size: 0.9rem; }
+.nav-link:hover { color: var(--white); }
+.nav-separator { color: var(--border-color); }
+.nav-current { color: var(--accent); }
+
+/* --- 4. Dashboard Components --- */
+.dashboard-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;
+}
+
+.dash-card {
+    background: var(--bg-panel); border: 1px solid var(--border-color); padding: 2rem;
+    border-radius: 8px; transition: all 0.2s; display: flex; flex-direction: column;
+    text-decoration: none; color: inherit; min-height: 125px;
+}
+.dash-card:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.3); }
+
+.stat-card {
+    background: linear-gradient(145deg, #0a0a0a, #111); align-items: center; justify-content: center; min-height: 150px;
+}
+.stat-value { font-size: 2.5rem; color: var(--accent); font-weight: 700; line-height: 1; margin-bottom: 0.5rem; }
+.stat-label { font-size: 0.8rem; color: var(--text-gray); letter-spacing: 0.05em; }
+
+/* Logs View */
+.logs-toolbar { display: flex; justify-content: flex-end; gap: 1rem; }
+.terminal-window {
+    background: #000; border: 1px solid var(--gray); border-radius: 4px;
+    padding: 1rem; height: 600px; overflow-y: auto;
+    font-family: 'Courier New', Courier, monospace; font-size: 0.85rem;
+    color: #ccc; white-space: pre-wrap; box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+}
+
+/* --- 7. Advanced API Console Layout (Horizontal Split) --- */
+
+/* Main Wrapper */
+.api-console-wrapper {
+    display: flex;
+    
+    /* Calc: 100vh - Header(120px) - Nav(40px) - Margins(40px) */
+    height: calc(100vh - 200px);
+    
+    background: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-top: 0.5rem;
+}
+
+/* Sidebar (Left) */
+.console-sidebar {
+    width: 260px;
+    background: rgba(0,0,0,0.3);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.sidebar-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-label {
+    font-size: 0.75rem; color: var(--text-gray); margin-bottom: 0.5rem; font-weight: 600;
+}
+
+.console-nav { list-style: none; flex: 1; overflow-y: auto; }
+.nav-group-title {
+    padding: 1.5rem 1.5rem 0.5rem 1.5rem; font-size: 0.7rem; font-weight: 700;
+    color: var(--accent); opacity: 0.8; text-transform: uppercase;
+    border-top: 1px solid rgba(255,255,255,0.05); margin-top: 0.5rem;
+}
+.nav-group-title:first-of-type { border-top: none; margin-top: 0; }
+
+.nav-item {
+    padding: 0.8rem 1.5rem; display: flex; align-items: center; gap: 10px;
+    border-left: 3px solid transparent; transition: all 0.2s; color: var(--text-gray);
+}
+.nav-item:hover { background: rgba(255,255,255,0.03); color: var(--white); }
+.nav-item.active { background: rgba(255,255,255,0.05); border-left-color: var(--accent); color: var(--white); }
+.nav-item-text { font-size: 0.9rem; }
+
+/* Badges */
+.badge-mini { font-size: 0.65rem; font-weight: bold; padding: 2px 6px; border-radius: 2px; min-width: 45px; text-align: center; }
+.bg-get { color: #4287f5; background: rgba(66, 135, 245, 0.15); }
+.bg-post { color: #42f587; background: rgba(66, 245, 135, 0.15); }
+.bg-put { color: #f5b642; background: rgba(245, 182, 66, 0.15); }
+.bg-del { color: #f54242; background: rgba(245, 66, 66, 0.15); }
+.bg-sql { color: #b042f5; background: rgba(176, 66, 245, 0.15); }
+
+/* Main Workspace Area (Holds Header + Body) */
+.console-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 0; /* Prevents flex child overflow */
+}
+
+.panel-header {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+    display: flex; justify-content: space-between; align-items: center;
+    height: 80px; flex-shrink: 0;
+}
+.panel-title { font-size: 1.1rem; font-weight: 500; }
+.panel-desc { font-size: 0.85rem; color: var(--text-gray); margin-top: 4px; }
+
+/* Console Body: Horizontal Split Layout */
+.console-body {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+}
+
+/* LEFT PANE: Inputs */
+.pane-left {
+    flex: 1; /* Initial grow */
+    display: flex;
+    flex-direction: column;
+    min-width: 300px;
+    overflow-y: auto;
+}
+
+.panel-content { padding: 1.5rem; display: none; }
+.panel-content.active { display: block; }
+
+/* RIGHT PANE: Response */
+.pane-right {
+    flex: 1; /* Initial grow */
+    display: flex;
+    flex-direction: column;
+    min-width: 300px;
+    background: #050505;
+    /* Width set dynamically via inline style or flex */
+}
+
+/* RESIZER BAR */
+.resizer {
+    width: 8px;
+    background: var(--bg-panel);
+    border-left: 1px solid var(--border-color);
+    border-right: 1px solid var(--border-color);
+    flex-shrink: 0;
+    transition: background 0.2s;
+    display: flex; align-items: center; justify-content: center;
+}
+.resizer:hover, .resizer.dragging { background: var(--accent-dim); }
+.resizer::after { content: "||"; font-size: 8px; color: var(--text-gray); letter-spacing: -1px; }
+
+
+/* Form Elements in Console */
+.input-group-row { display: grid; gap: 1rem; margin-bottom: 1.5rem; }
+.label-clean { display: block; font-size: 0.8rem; color: var(--text-gray); margin-bottom: 0.5rem; }
+.json-editor {
+    width: 100%; min-height: 300px; background: #080808; border: 1px solid var(--border-color);
+    color: #ddd; font-family: 'IBM Plex Mono', monospace; font-size: 0.9rem; padding: 1rem;
+    border-radius: 4px; resize: vertical; line-height: 1.5;
+}
+.json-editor:focus { border-color: var(--accent); outline: none; }
+
+/* Response Header */
+.response-bar {
+    background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--border-color);
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0 1rem; height: 40px; flex-shrink: 0;
+}
+
+.res-tabs { display: flex; height: 100%; }
+.res-tab {
+    background: transparent; border: none; border-right: 1px solid rgba(255,255,255,0.05);
+    color: var(--text-gray); padding: 0 1.5rem; font-family: var(--font-mono);
+    font-size: 0.8rem; height: 100%; transition: all 0.2s;
+}
+.res-tab:hover { background: rgba(255,255,255,0.05); color: var(--white); }
+.res-tab.active {
+    background: #050505; color: var(--accent); border-top: 2px solid var(--accent); margin-top: -1px;
+}
+
+.res-status { font-size: 0.8rem; font-family: var(--font-mono); font-weight: bold; }
+.code-200 { color: var(--accent); }
+.code-err { color: #ff4444; }
+
+/* Response Body with Scrollbar Fixes */
+.response-body {
+    flex: 1; padding: 1rem; overflow-y: auto;
+    font-family: 'Courier New', monospace; font-size: 0.85rem; color: #aaa;
+    white-space: pre-wrap; display: none;
+    pointer-events: auto; /* Fix scroll interaction */
+    scroll-behavior: smooth;
+}
+.response-body.active { display: block; }
+
+/* Scrollbar Styling */
+.response-body::-webkit-scrollbar, .json-editor::-webkit-scrollbar { width: 8px; }
+.response-body::-webkit-scrollbar-track, .json-editor::-webkit-scrollbar-track {
+    background: #050505; border-left: 1px solid var(--border-color);
+}
+.response-body::-webkit-scrollbar-thumb, .json-editor::-webkit-scrollbar-thumb {
+    background: var(--gray); border-radius: 4px; border: 2px solid #050505;
+}
+.response-body::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+/* --- Config Page Styles --- */
+
+.add-config-form { 
+    display: flex; 
+    gap: 1rem; 
+    align-items: flex-end;
+    background: var(--bg-panel); 
+    padding: 1.5rem; 
+    border: 1px solid var(--border-color); 
+    border-radius: 4px; 
+}
+
+/* Table Wrapper */
+.config-table-wrapper { 
+    border: 1px solid var(--border-color); 
+    border-radius: 4px; 
+    overflow: hidden; 
+    margin-top: 1.5rem;
+}
+
+/* Table Styles */
+.config-table { 
+    width: 100%; 
+    border-collapse: collapse; 
+}
+
+.config-table th, 
+.config-table td { 
+    padding: 1rem; 
+    text-align: left; 
+    border-bottom: 1px solid var(--border-color); 
+}
+
+.config-table th { 
+    background: rgba(255,255,255,0.05); 
+    color: var(--text-gray); 
+    font-size: 0.8rem; 
+}
+
+.config-table tr:last-child td { 
+    border-bottom: none; 
+}
+
+.key-col { 
+    color: var(--accent); 
+    font-weight: 600; 
+    width: 30%; 
+}
+
+.val-col { 
+    font-family: monospace; 
+    color: #ddd; 
+}
+
+/* --- Dashboard Styles --- */
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.dash-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    padding: 2rem;
+    border-radius: 8px;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+    min-height: 180px;
+    position: relative;
+}
+
+.dash-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255, 255, 255, 0.3);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+/* Stat Cards (Top Row) */
+.stat-card {
+    background: linear-gradient(145deg, #0a0a0a, #111);
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 150px;
+}
+
+.stat-value {
+    font-size: 2.5rem;
+    color: var(--accent);
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+    font-family: var(--font-mono);
+}
+
+.stat-label {
+    font-size: 0.8rem;
+    color: var(--text-gray);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+/* Content Cards (Bottom Row) */
+.card-icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    color: var(--white);
+}
+
+.card-title {
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: var(--white);
+}
+
+.card-desc {
+    font-size: 0.9rem;
+    color: var(--text-gray);
+    line-height: 1.5;
+    margin-bottom: 1rem;
+    flex-grow: 1;
+}
+
+.card-action {
+    margin-top: auto;
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* --- Admin Header & Meta --- */
+
+.admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 1rem;
+}
+
+.admin-header h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 500;
+    color: var(--white);
+    letter-spacing: -0.5px;
+}
+
+.header-meta {
+    color: var(--text-gray);
+    font-size: 0.85rem;
+    font-family: var(--font-mono);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .container { padding: 0 2rem; }
+    .admin-container { padding: 100px 1rem 1rem 1rem; }
+    .console-body { flex-direction: column; }
+    .resizer { display: none; }
+    .console-sidebar { display: none; }
+    .add-config-form { flex-direction: column; }
+    .form-group { width: 100%; }
+}

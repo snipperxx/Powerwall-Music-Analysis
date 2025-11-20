@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Global Texture -->
+<div class="grain-overlay"></div>
+
+<!-- 0. Hero Section -->
+<section class="hero" data-scroll-section>
+    <div class="hero-bg-text" data-scroll-speed="0.5">IAMA</div>
+    <div class="container">
+        <div class="hero-content">
+            <div class="hero-main-text">
+                <h1 class="glitch-text">interactive atlas<br>of<br>music analytics</h1>
+            </div>
+            <div class="scroll-indicator">
+                <span>scroll to explore</span>
+                <div class="scroll-line"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 1. Genre Classification (Sticky Scrollytelling) -->
+<section class="feature sticky-feature" id="genre-classification">
+    <div class="container sticky-container">
+        <div class="sticky-visual">
+            <div class="visual-placeholder" data-scale="major" data-sound="pureSine">
+                <div class="waveform"></div>
+            </div>
+            <div class="visual-label">01 / Classification</div>
+        </div>
+        <div class="scrolling-text">
+            <div class="text-block">
+                <a href="{{ url_for('main.feature', feature_name='genre-classification') }}">
+                    <h2>Genre Classification<br>from Audio Features</h2>
+                </a>
+                <p>
+                    Using audio features from the Million Song Dataset, we build a model to predict a song's genre based
+                    on its acoustic fingerprint. Machine learning meets musicology.
+                </p>
+                <div class="feature-tags">
+                    <span class="tag">Machine Learning</span>
+                    <span class="tag">Audio Analysis</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 2. Trends (Horizontal Scroll) -->
+<section class="horizontal-section-wrapper" id="trends">
+    <div class="sticky-wrapper">
+        <div class="horizontal-container">
+            <!-- Panel 1: Intro -->
+            <div class="h-panel intro-panel">
+                <div class="h-number">02</div>
+                <h2>Changes in<br>Song Trends</h2>
+                <p>Scroll to traverse the timeline &rarr;</p>
+            </div>
+            <!-- Panel 2: Visual -->
+            <div class="h-panel visual-panel">
+                <div class="visual-placeholder wide-visual" data-scale="minor" data-sound="chorusPad">
+                    <div class="trend-lines"></div>
+                </div>
+            </div>
+            <!-- Panel 3: Detail -->
+            <div class="h-panel detail-panel">
+                <div class="detail-content">
+                    <h3>Genre Evolution</h3>
+                    <p>Analyze and visualize change trends of songs in genres over time using the Million Song Dataset
+                        results.</p>
+                    <a href="{{ url_for('main.feature', feature_name='trends') }}" class="btn-link">Explore Trends</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 3. Choropleth Map (Clip Path Reveal) -->
+<section class="feature clip-feature" id="choropleth">
+    <div class="clip-bg">
+        <div class="visual-placeholder full-screen-visual" data-scale="pentatonic" data-sound="echoPluck">
+            <div class="map-dots"></div>
+        </div>
+    </div>
+    <div class="container center-content">
+        <div class="content-overlay">
+            <div class="feature-number">03</div>
+            <a href="{{ url_for('main.feature', feature_name='choropleth') }}">
+                <h2>Choropleth Map:<br>Years & Country</h2>
+            </a>
+            <p>Using Spotify popular songs data, track country changes and the geographical spread of music through
+                time.</p>
+        </div>
+    </div>
+</section>
+
+<!-- 4. Artist Network (Parallax Row Left) -->
+<section class="grid-features">
+    <div class="container">
+
+        <div class="feature-row" id="artist-network">
+            <div class="text-col" data-scroll-speed="0.1">
+                <div class="feature-number">04</div>
+                <a href="{{ url_for('main.feature', feature_name='artist-network') }}">
+                    <h2>Node Visualization<br>on World Map</h2>
+                </a>
+                <p>Using artist similarity data, we create a visualization of artist networks projected onto a world map
+                    to see global connections.</p>
+                <div class="feature-tags">
+                    <span class="tag">Network Analysis</span>
+                    <span class="tag">Similarity Data</span>
+                </div>
+            </div>
+            <div class="visual-col">
+                <div class="visual-placeholder square-visual" data-scale="phrygian" data-sound="rhodesFM">
+                    <div class="network-nodes"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Recommendations (Parallax Row Right - Reversed) -->
+        <div class="feature-row reverse" id="recommendations">
+            <div class="visual-col">
+                <div class="visual-placeholder square-visual" data-scale="whole-tone" data-sound="lofiTexture">
+                    <div class="recommendation-grid"></div>
+                </div>
+            </div>
+            <div class="text-col" data-scroll-speed="0.1">
+                <div class="feature-number">05</div>
+                <a href="{{ url_for('main.feature', feature_name='recommendations') }}">
+                    <h2>Music<br>Recommendation</h2>
+                </a>
+                <p>Recommend new songs to the user based on listening history and visualize the path of discovery.</p>
+                <div class="feature-tags">
+                    <span class="tag">Personalization</span>
+                    <span class="tag">History Analysis</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. Pattern Recognition (Center Focus) -->
+        <div class="feature-center" id="pattern-recognition">
+            <div class="visual-placeholder wide-visual" data-scale="octatonic" data-sound="ambientSweep">
+                <!-- The Animation Canvas -->
+                <div class="pattern-waves"></div>
+
+                <!-- The Text Overlay -->
+                <div class="center-text-overlay">
+                    <div class="feature-number">06</div>
+                    <a href="{{ url_for('main.feature', feature_name='pattern-recognition') }}">
+                        <h2>Pattern Recognition:<br>Rights Protection</h2>
+                    </a>
+                    <p>Create a model to compare new uploaded songs against existing databases to identify potential
+                        rights violations.</p>
+
+                    <!-- Optional Tag -->
+                    <div class="feature-tags" style="justify-content: center; margin-top: 1.5rem;">
+                        <span class="tag">Copyright Control</span>
+                        <span class="tag">Audio Fingerprinting</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+{% endblock %}

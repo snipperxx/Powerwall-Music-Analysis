@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>access</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=ibm+plex+mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* --- Variables from admin.css --- */
+        :root {
+            --bg-dark: #050505;
+            --bg-panel: #0a0a0a;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --accent: #00ff88;
+            --text-gray: #888;
+            --font-mono: 'ibm plex mono', monospace;
+        }
+
+        body {
+            background: var(--bg-dark);
+            color: #fff;
+            font-family: var(--font-mono);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .login-container {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            padding: 3rem 2.5rem;
+            width: 320px;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        h2 {
+            margin: 0 0 0.5rem 0;
+            font-weight: 500;
+            font-size: 1.2rem;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            color: var(--text-gray);
+            font-size: 0.85rem;
+            margin-bottom: 2rem;
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-gray);
+            margin-bottom: 0.5rem;
+            text-transform: lowercase;
+        }
+
+        input {
+            background: #000;
+            border: 1px solid var(--border-color);
+            color: #fff;
+            padding: 0.8rem;
+            width: 100%;
+            box-sizing: border-box;
+            font-family: var(--font-mono);
+            border-radius: 4px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+        }
+
+        button {
+            background: #fff;
+            color: #000;
+            border: none;
+            padding: 0.8rem;
+            width: 100%;
+            font-family: var(--font-mono);
+            font-weight: 600;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background: var(--accent);
+        }
+
+        .flash {
+            background: rgba(255, 68, 68, 0.1);
+            border: 1px solid #ff4444;
+            color: #ff4444;
+            padding: 0.8rem;
+            border-radius: 4px;
+            margin-bottom: 1.5rem;
+            font-size: 0.8rem;
+        }
+
+        .logo {
+            color: var(--accent);
+            font-weight: bold;
+            margin-bottom: 2rem;
+            display: block;
+            text-align: center;
+            font-size: 1.5rem;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <a href="/" class="logo">iama</a>
+        
+        <h2>restricted access</h2>
+        <span class="subtitle">please authenticate to continue</span>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="flash">{{ messages[0] }}</div>
+            {% endif %}
+        {% endwith %}
+
+        <form method="post">
+            <div class="form-group">
+                <label>username</label>
+                <input type="text" name="username" required autofocus autocomplete="off">
+            </div>
+            
+            <div class="form-group">
+                <label>password</label>
+                <input type="password" name="password" required>
+            </div>
+
+            <button type="submit">authenticate</button>
+        </form>
+    </div>
+</body>
+</html>

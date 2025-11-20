@@ -1,0 +1,894 @@
+/* =========================================
+   1. Variables & Globals
+   ========================================= */
+:root {
+    --sidebar-width: 240px;
+    --navbar-height: 80px;
+    --footer-height: 45px;
+    --toolbar-height: 60px;
+    --accent: #00ff88;
+    --bg-dark: #050505;
+    --bg-panel: #0a0a0a;
+    --border-color: rgba(255, 255, 255, 0.1);
+    --font-mono: 'ibm plex mono', monospace;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* =========================================
+   2. Main Layouts
+   ========================================= */
+.admin-container {
+    position: fixed;
+    top: var(--navbar-height);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--bg-dark);
+    overflow: hidden;
+    display: flex;
+    font-family: var(--font-mono);
+}
+
+.db-layout {
+    display: flex;
+    width: 100%;
+    height: 100%;
+}
+
+.db-main {
+    flex-grow: 1;
+    background: var(--bg-dark);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.tab-content {
+    display: none;
+    height: 100%;
+    flex-direction: column;
+    overflow: hidden;
+    min-height: 0;
+}
+
+.tab-content.active {
+    display: flex;
+}
+
+/* =========================================
+   3. Sidebar
+   ========================================= */
+.db-sidebar {
+    width: var(--sidebar-width);
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.sidebar-section {
+    padding: 8.5px 15px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Sidebar Tabs */
+.view-tabs {
+    display: flex;
+    background: #000;
+    /* Pitch black background for contrast */
+    border: 1px solid #222;
+    /* Subtle container border */
+    border-radius: 6px;
+    padding: 4px;
+    gap: 4px;
+    /* Space between buttons */
+}
+
+.tab-btn {
+    flex: 1;
+    background: transparent;
+    border: 1px solid transparent;
+    /* Reserve space for border transition */
+    color: #888;
+    padding: 8px;
+    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+    border-radius: 4px;
+    /* Sharp, slight rounding */
+
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.tab-btn:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.tab-btn.active {
+    background: var(--accent);
+    /* Solid Neon Green */
+    color: #050505;
+    /* Dark text for maximum readability */
+    border-color: var(--accent);
+
+    /* The "Glow" effect */
+    box-shadow: 0 0 15px rgba(0, 255, 136, 0.25);
+}
+
+/* Optional: A tiny shine effect on the active button */
+.tab-btn.active::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 100%);
+    pointer-events: none;
+}
+
+/* Sidebar Search */
+.search-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 15px;
+}
+
+.compact-search {
+    width: 100%;
+    background: #000;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff;
+    padding: 6px 8px;
+    font-size: 0.8rem;
+    border-radius: 4px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.compact-search:focus {
+    border-color: var(--accent);
+}
+
+/* Sidebar Navigation List */
+.table-list {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 5px 0;
+}
+
+.table-list::-webkit-scrollbar {
+    width: 4px;
+}
+
+.table-list::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 2px;
+}
+
+.db-table-nav {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.db-table-nav li {
+    padding: 8px 15px;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.6);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border-left: 2px solid transparent;
+    transition: 0.1s;
+
+}
+
+.db-table-nav li:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+}
+
+.db-table-nav li.active {
+    color: var(--accent);
+    background: rgba(0, 255, 136, 0.08);
+    border-left-color: var(--accent);
+    font-weight: 500;
+}
+
+.back-link {
+    display: block;
+    color: #888;
+    font-size: 0.85rem;
+    text-decoration: none;
+    transition: color 0.2s;
+    margin-bottom: 5px;
+}
+
+.back-link:hover {
+    color: #fff;
+}
+
+/* =========================================
+   4. Buttons & UI Elements
+   ========================================= */
+/* Buttons */
+.btn-primary {
+    background: #fff;
+    color: #000;
+    border: none;
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border-radius: 4px;
+    transition: background 0.2s;
+
+}
+
+.btn-primary:hover {
+    background: var(--accent);
+}
+
+.btn-primary:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #ddd;
+    padding: 5px 12px;
+    font-size: 0.85rem;
+    border-radius: 4px;
+    transition: 0.2s;
+
+}
+
+.btn-secondary:hover {
+    border-color: #fff;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.btn-small {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    font-size: 1.1rem;
+    line-height: 1;
+
+}
+
+.btn-small:hover {
+    background: var(--accent);
+    color: #000;
+    border-color: var(--accent);
+}
+
+.btn-icon-small {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 1.1rem;
+    padding: 4px;
+    opacity: 0.6;
+    transition: 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+}
+
+.btn-icon-small:hover {
+    opacity: 1;
+    color: var(--accent);
+    transform: rotate(90deg);
+}
+
+.btn-text {
+    background: none;
+    border: none;
+    padding: 5px 10px;
+    font-size: 0.8rem;
+    text-decoration: underline;
+    opacity: 0.7;
+
+}
+
+.btn-text:hover {
+    opacity: 1;
+}
+
+/* States */
+.loading-spinner,
+.error-text,
+.empty-text {
+    padding: 20px;
+    text-align: center;
+    font-size: 0.8rem;
+    color: #666;
+}
+
+.error-text,
+.text-danger {
+    color: #ff5555;
+}
+
+.loading-spinner::after {
+    content: "⏳";
+    display: block;
+    margin-top: 5px;
+    animation: spin 2s linear infinite;
+}
+
+/* =========================================
+   5. Toolbar & Filters
+   ========================================= */
+.explorer-toolbar {
+    height: var(--toolbar-height);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 20px;
+    border-bottom: 1px solid var(--border-color);
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.01);
+}
+
+.toolbar-left h2 {
+    margin: 0;
+    font-size: 1rem;
+    color: #fff;
+    display: inline;
+    margin-right: 10px;
+    font-weight: 500;
+}
+
+.schema-badge {
+    font-size: 0.7rem;
+    color: var(--accent);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 2px 8px;
+    border-radius: 10px;
+}
+
+.toolbar-right {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.toolbar-right select {
+    background: #111;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 4px;
+    border-radius: 4px;
+    outline: none;
+}
+
+/* Filter Bar */
+.filter-container {
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--border-color);
+    background: #080808;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-shrink: 0;
+}
+
+.filter-container.disabled {
+    opacity: 0.3;
+    pointer-events: none;
+    filter: grayscale(1);
+}
+
+.filter-inputs {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.filter-inputs select,
+.filter-inputs input {
+    height: 30px;
+    background: #111;
+    border: 1px solid #333;
+    color: #fff;
+    padding: 0 8px;
+    font-size: 0.8rem;
+    border-radius: 4px;
+    outline: none;
+    font-family: inherit;
+}
+
+.filter-inputs input {
+    width: 140px;
+}
+
+.filter-inputs input:focus,
+.filter-inputs select:focus {
+    border-color: var(--accent);
+}
+
+.active-filters-list {
+    display: flex;
+    gap: 8px;
+    flex-grow: 1;
+    flex-wrap: wrap;
+}
+
+.filter-tag {
+    font-size: 0.75rem;
+    background: rgba(0, 255, 136, 0.1);
+    color: var(--accent);
+    padding: 3px 10px;
+    border-radius: 12px;
+    border: 1px solid rgba(0, 255, 136, 0.3);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.filter-remove {
+    font-weight: bold;
+    font-size: 1rem;
+    line-height: 0.5;
+    opacity: 0.7;
+
+}
+
+.filter-remove:hover {
+    opacity: 1;
+    color: #fff;
+}
+
+/* =========================================
+   6. Data Table
+   ========================================= */
+.results-container {
+    flex-grow: 1;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.table-wrapper {
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background: var(--bg-dark);
+}
+
+table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+th,
+td {
+    padding: 8px 16px;
+    text-align: left;
+    border-bottom: 1px solid #1a1a1a;
+    border-right: 1px solid #1a1a1a;
+}
+
+th {
+    background: #111;
+    color: var(--accent);
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    font-weight: 600;
+    user-select: none;
+    box-shadow: 0 1px 0 #333;
+    text-transform: lowercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+}
+
+th:hover {
+    background: #222;
+    color: #fff;
+}
+
+td {
+    color: #ccc;
+}
+
+tr:hover td {
+    background: #111;
+    color: #fff;
+}
+
+.null-cell {
+    color: #555;
+    font-style: italic;
+}
+
+/* Table Scrollbar */
+.table-wrapper::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+}
+
+.table-wrapper::-webkit-scrollbar-thumb {
+    background: #333;
+    border: 3px solid var(--bg-dark);
+    border-radius: 6px;
+}
+
+.table-wrapper::-webkit-scrollbar-track {
+    background: var(--bg-dark);
+}
+
+.table-wrapper::-webkit-scrollbar-corner {
+    background: var(--bg-dark);
+}
+
+/* =========================================
+   7. Footer & Pagination
+   ========================================= */
+.db-footer {
+    height: var(--footer-height);
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 20px;
+    background: var(--bg-panel);
+    font-size: 0.8rem;
+    color: #666;
+    flex-shrink: 0;
+}
+
+.pagination-controls button {
+    background: #111;
+    border: 1px solid #333;
+    color: #fff;
+    padding: 3px 10px;
+    font-size: 0.8rem;
+    margin-left: 5px;
+    border-radius: 3px;
+
+}
+
+.pagination-controls button:hover {
+    border-color: #666;
+}
+
+.pagination-controls button:disabled {
+    opacity: 0.3;
+    cursor: default;
+    border-color: #222;
+}
+
+/* =========================================
+   8. SQL Console
+   ========================================= */
+.console-layout {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.sql-editor-wrapper {
+    height: 250px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    border-bottom: 1px solid var(--border-color);
+    background: #080808;
+}
+
+#sqlInput {
+    flex-grow: 1;
+    background: transparent;
+    border: none;
+    color: var(--accent);
+    padding: 20px;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    resize: none;
+    outline: none;
+    line-height: 1.5;
+}
+
+.console-actions {
+    padding: 10px 20px;
+    background: #111;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    border-top: 1px solid #222;
+}
+
+.status-msg {
+    font-size: 0.8rem;
+}
+
+.status-msg.success {
+    color: var(--accent);
+}
+
+.status-msg.error {
+    color: #ff5555;
+}
+
+/* =========================================
+   9. Modal (Row Details)
+   ========================================= */
+.modal-overlay {
+    position: fixed;
+    top: 80px;
+    left: 0;
+    width: 100%;
+    height: calc(100% - 80px);
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(2px);
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-overlay.hidden {
+    display: none;
+}
+
+.modal-content {
+    background: #000;
+    border: 1px solid var(--accent);
+    width: 600px;
+    max-width: 90%;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 0 50px rgba(0, 255, 136, 0.15);
+    border-radius: 8px;
+}
+
+.modal-header {
+    padding: 15px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.modal-header h3 {
+    margin: 0;
+    color: #fff;
+    font-weight: 500;
+}
+
+.close-modal {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 2rem;
+    line-height: 1;
+    opacity: 0.7;
+
+}
+
+.close-modal:hover {
+    opacity: 1;
+    color: var(--accent);
+}
+
+.modal-body-scroll {
+    overflow-y: auto;
+    padding: 20px;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.detail-key {
+    width: 140px;
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: bold;
+    text-transform: lowercase;
+    flex-shrink: 0;
+}
+
+.detail-val {
+    color: #ddd;
+    word-break: break-word;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+/* =========================================
+   10. Admin Dashboard
+   ========================================= */
+.admin-dashboard-container {
+    padding: 120px 4rem 4rem 4rem;
+    min-height: 100vh;
+    background: var(--bg-dark);
+    color: #fff;
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 3rem;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 1rem;
+}
+
+.server-time {
+    color: #666;
+    font-family: var(--font-mono);
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+}
+
+.dash-card {
+    background: #0a0a0a;
+    border: 1px solid var(--border-color);
+    padding: 2rem;
+    border-radius: 8px;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+    position: relative;
+}
+
+.dash-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* Stat Cards */
+.stat-card {
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(145deg, #0a0a0a, #111);
+    min-height: 150px;
+}
+
+.stat-value {
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    color: #888;
+    font-size: 0.9rem;
+    text-transform: lowercase;
+    letter-spacing: 0.05em;
+}
+
+/* Nav Cards */
+.nav-card {
+    min-height: 200px;
+}
+
+.nav-card.accent-border:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 15px rgba(0, 255, 136, 0.1);
+}
+
+.nav-icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+}
+
+.nav-card h2 {
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+    color: #fff;
+}
+
+.nav-card p {
+    font-size: 0.9rem;
+    color: #888;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+}
+
+.btn-fake {
+    margin-top: auto;
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.nav-card.disabled {
+    opacity: 0.6;
+    border-style: dashed;
+    cursor: not-allowed;
+}
+
+.coming-soon-badge {
+    margin-top: auto;
+    align-self: flex-start;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    color: #aaa;
+}
+
+/* =========================================
+   11. Responsive / Mobile
+   ========================================= */
+@media (max-width: 768px) {
+
+    /* DB Layout */
+    .db-layout {
+        flex-direction: column;
+        overflow-y: auto;
+    }
+
+    .db-sidebar {
+        width: 100%;
+        height: auto;
+        max-height: 300px;
+        border-right: none;
+        border-bottom: 1px solid #333;
+    }
+
+    .admin-container {
+        overflow-y: auto;
+        position: absolute;
+        height: auto;
+    }
+
+    .results-container {
+        min-height: 400px;
+    }
+
+    /* Dashboard */
+    .admin-dashboard-container {
+        padding: 100px 20px 20px 20px;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}

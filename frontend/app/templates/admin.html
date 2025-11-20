@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}admin{% endblock %}</title>
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='assets/iama-logo.png') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=ibm+plex+mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+    <!-- Custom Cursor -->
+    <div class="cursor"></div>
+    <div class="cursor-note">♪</div>
+
+    <!-- Header & Navbar -->
+    <header class="main-header">
+        <div class="container">
+            <a href="{{ url_for('admin.admin_dashboard') }}" class="logo">
+                <!-- <img src="{{ url_for('static', filename='assets/iama-logo.png') }}" alt="iama logo"> -->
+                <span>iama</span>
+            </a>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="{{ url_for('admin.admin_database') }}">db</a></li>
+                    <li><a href="{{ url_for('admin.admin_logs') }}">logs</a></li>
+                    <li><a href="{{ url_for('admin.admin_config') }}">config</a></li>
+                    <li><a href="{{ url_for('admin.admin_api_docs') }}">api</a></li>
+                    <li><a href="{{ url_for('auth.logout') }}" style="color: #ff4444;">logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+    
+    <script src="{{ url_for('static', filename='js/cursor.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/audio.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/animations.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

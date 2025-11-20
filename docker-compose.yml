@@ -1,0 +1,28 @@
+version: '0.1'
+
+services:
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: iama-frontend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+    environment:
+      - API_URL=http://localhost:8000
+      - SECRET_KEY=iamasecretkeyapwvr2526ev1adminaskdlfjaewwfejkafnkwnvfawejga
+      - DB_URL=https://db.apwvr2526.dbvis.de/query
+      - DB_USER=group2
+      - DB_PASS=aeb2Eev1
+      - ADMIN_USER=admin
+      - ADMIN_PASS=apwvr2526ev1
+      - PORT=3000
+    networks:
+      - app-network
+    restart: unless-stopped
+
+networks:
+  app-network:
+    driver: bridge

@@ -1,0 +1,380 @@
+{% extends "admin.html" %}
+{% block title %}admin - api console{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <div class="admin-nav">
+        <a href="{{ url_for('admin.admin_dashboard') }}" class="nav-link">dashboard</a>
+        <span class="nav-separator">/</span>
+        <span class="nav-current">api console</span>
+    </div>
+
+    <div class="api-console-wrapper">
+        
+        <!-- SIDEBAR -->
+        <aside class="console-sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-label">ACTIVE CONTEXT</div>
+                <select id="tableSelector" class="form-input" onchange="updateContext()" style="width: 100%;">
+                    {% if tables %}
+                        {% for table in tables %}
+                            <option value="{{ table }}">{{ table }}</option>
+                        {% endfor %}
+                    {% else %}
+                        <option value="users">users</option>
+                    {% endif %}
+                </select>
+            </div>
+
+            <ul class="console-nav">
+                <!-- GROUP: DATA -->
+                <div class="nav-group-title">Row Data</div>
+                
+                <li class="nav-item active" onclick="switchMainTab('read', this)">
+                    <span class="badge-mini bg-get">GET</span> <span class="nav-item-text">Read & Paginate</span>
+                </li>
+                <li class="nav-item" onclick="switchMainTab('create', this)">
+                    <span class="badge-mini bg-post">POST</span> <span class="nav-item-text">Insert Row</span>
+                </li>
+                <li class="nav-item" onclick="switchMainTab('update', this)">
+                    <span class="badge-mini bg-put">PUT</span> <span class="nav-item-text">Update Row</span>
+                </li>
+                <li class="nav-item" onclick="switchMainTab('delete', this)">
+                    <span class="badge-mini bg-del">DEL</span> <span class="nav-item-text">Delete Row</span>
+                </li>
+
+                <!-- GROUP: STRUCTURE -->
+                <div class="nav-group-title">Table Structure</div>
+
+                <li class="nav-item" onclick="switchMainTab('list_tables', this)">
+                    <span class="badge-mini bg-get">GET</span> <span class="nav-item-text">List All Tables</span>
+                </li>
+                <li class="nav-item" onclick="switchMainTab('schema', this)">
+                    <span class="badge-mini bg-get">GET</span> <span class="nav-item-text">Table Info</span>
+                </li>
+                <li class="nav-item" onclick="switchMainTab('create_table', this)">
+                    <span class="badge-mini bg-post">POST</span> <span class="nav-item-text">Create Table</span>
+                </li>
+                <li class="nav-item" onclick="switchMainTab('drop_table', this)">
+                    <span class="badge-mini bg-del">DEL</span> <span class="nav-item-text">Drop Table</span>
+                </li>
+
+                <!-- GROUP: SYSTEM -->
+                <div class="nav-group-title">System</div>
+
+                <li class="nav-item" onclick="switchMainTab('health', this)">
+                    <span class="badge-mini bg-get">GET</span> <span class="nav-item-text">Health Check</span>
+                </li>
+                <li class="nav-item" onclick="switchMainTab('sql', this)">
+                    <span class="badge-mini bg-sql">SQL</span> <span class="nav-item-text">Raw SQL</span>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- MAIN WORKSPACE -->
+        <main class="console-main">
+            
+            <!-- Header -->
+            <div class="panel-header">
+                <div>
+                    <div class="panel-title" id="activeTitle">Read Data</div>
+                    <div class="panel-desc" id="activeDesc">Fetch records with pagination support.</div>
+                </div>
+                <button class="btn-primary" onclick="executeRequest()">▶ Execute</button>
+            </div>
+
+            <!-- HORIZONTAL SPLIT BODY -->
+            <div class="console-body" id="consoleBody">
+                
+                <!-- LEFT PANE: Inputs -->
+                <div class="pane-left" id="paneLeft" style="flex: 1;">
+                    <!-- 1. READ -->
+                    <div id="tab-read" class="panel-content active" data-category="data" data-method="GET">
+                        <div class="input-group-row">
+                            <div>
+                                <label class="label-clean">Limit (Page Size)</label>
+                                <input type="number" id="inp-limit" class="form-input" value="10" style="width: 100%;">
+                            </div>
+                            <div>
+                                <label class="label-clean">Offset (Skip)</label>
+                                <input type="number" id="inp-offset" class="form-input" value="0" style="width: 100%;">
+                            </div>
+                            <div>
+                                <label class="label-clean">Order By</label>
+                                <input type="text" id="inp-order" class="form-input" placeholder="id DESC" style="width: 100%;">
+                            </div>
+                            <div>
+                                <label class="label-clean">Where (Simple JSON)</label>
+                                <input type="text" id="inp-where-simple" class="form-input" placeholder='{"id_gt": 0}' style="width: 100%;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. CREATE -->
+                    <div id="tab-create" class="panel-content" data-category="data" data-method="POST" data-suffix="/insert">
+                        <label class="label-clean">Row Data (JSON)</label>
+                        <textarea id="editor-create" class="json-editor"></textarea>
+                    </div>
+
+                    <!-- 3. UPDATE -->
+                    <div id="tab-update" class="panel-content" data-category="data" data-method="PUT" data-suffix="/update">
+                        <label class="label-clean">Update Logic (JSON)</label>
+                        <textarea id="editor-update" class="json-editor"></textarea>
+                    </div>
+
+                    <!-- 4. DELETE -->
+                    <div id="tab-delete" class="panel-content" data-category="data" data-method="DELETE" data-suffix="/delete">
+                        <label class="label-clean">Delete Condition (JSON)</label>
+                        <textarea id="editor-delete" class="json-editor"></textarea>
+                    </div>
+
+                    <!-- 5. LIST TABLES -->
+                    <div id="tab-list_tables" class="panel-content" data-category="table_global" data-method="GET" data-url="/tables">
+                        <p style="color: #aaa;">Fetches all public tables in the database.</p>
+                    </div>
+
+                    <!-- 6. SCHEMA -->
+                    <div id="tab-schema" class="panel-content" data-category="table_specific" data-method="GET" data-suffix="/info">
+                        <p style="color: #aaa;">Fetches column schema for selected table.</p>
+                    </div>
+
+                    <!-- 7. CREATE TABLE -->
+                    <div id="tab-create_table" class="panel-content" data-category="table_named" data-method="POST">
+                        <label class="label-clean">New Table Name</label>
+                        <input type="text" id="inp-new-table-name" class="form-input" placeholder="my_new_table" style="margin-bottom: 1rem;">
+                        <label class="label-clean">Schema (JSON)</label>
+                        <textarea id="editor-create_table" class="json-editor"></textarea>
+                    </div>
+
+                    <!-- 8. DROP TABLE -->
+                    <div id="tab-drop_table" class="panel-content" data-category="table_named" data-method="DELETE">
+                        <label class="label-clean">Table Name</label>
+                        <input type="text" id="inp-drop-table-name" class="form-input">
+                        <p style="color: #ff4444; font-size: 0.8rem; margin-top: 0.5rem;">⚠️ Irreversible action.</p>
+                    </div>
+
+                    <!-- 9. HEALTH -->
+                    <div id="tab-health" class="panel-content" data-category="system" data-method="GET" data-url="/health">
+                        <p style="color: #aaa;">Checks server and DB status.</p>
+                    </div>
+
+                    <!-- 10. SQL -->
+                    <div id="tab-sql" class="panel-content" data-category="system" data-method="POST" data-url="/sql/execute">
+                        <label class="label-clean">SQL Query</label>
+                        <textarea id="editor-sql" class="json-editor">SELECT * FROM users LIMIT 5</textarea>
+                    </div>
+                </div>
+
+                <!-- RESIZER -->
+                <div class="resizer" id="dragMe"></div>
+
+                <!-- RIGHT PANE: Response -->
+                <div class="pane-right" id="paneRight" style="flex: 1;">
+                    <div class="response-bar">
+                        <div class="res-tabs">
+                            <button class="res-tab active" onclick="switchOutputTab('response', this)">Response</button>
+                            <button class="res-tab" onclick="switchOutputTab('curl', this)">cURL</button>
+                            <button class="res-tab" onclick="switchOutputTab('python', this)">Python</button>
+                            <button class="res-tab" onclick="switchOutputTab('js', this)">JavaScript</button>
+                        </div>
+                        <div class="res-status" id="status-display">Ready</div>
+                    </div>
+
+                    <div id="out-response" class="response-body active" data-lenis-prevent>// Waiting...</div>
+                    <div id="out-curl" class="response-body" data-lenis-prevent></div>
+                    <div id="out-python" class="response-body" data-lenis-prevent></div>
+                    <div id="out-js" class="response-body" data-lenis-prevent></div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    // --- RESIZER LOGIC ---
+    const resizer = document.getElementById('dragMe');
+    const leftSide = document.getElementById('paneLeft');
+    const rightSide = document.getElementById('paneRight');
+    const container = document.getElementById('consoleBody');
+
+    // The current position of mouse
+    let x = 0;
+    let leftWidth = 0;
+
+    const mouseDownHandler = function(e) {
+        // Get the current mouse position
+        x = e.clientX;
+        leftWidth = leftSide.getBoundingClientRect().width;
+        
+        resizer.classList.add('dragging');
+        document.body.style.cursor = 'col-resize'; // Force cursor
+        
+        // Attach the listeners to document
+        document.addEventListener('mousemove', mouseMoveHandler);
+        document.addEventListener('mouseup', mouseUpHandler);
+    };
+
+    const mouseMoveHandler = function(e) {
+        // How far the mouse has been moved
+        const dx = e.clientX - x;
+        const newLeftWidth = ((leftWidth + dx) * 100) / container.getBoundingClientRect().width;
+        
+        // Limit the width (e.g., between 20% and 80%)
+        if(newLeftWidth > 20 && newLeftWidth < 80) {
+            leftSide.style.flex = `${newLeftWidth} 1 0%`;
+            rightSide.style.flex = `${100 - newLeftWidth} 1 0%`;
+        }
+    };
+
+    const mouseUpHandler = function() {
+        resizer.classList.remove('dragging');
+        document.body.style.cursor = ''; // Restore cursor
+
+        document.removeEventListener('mousemove', mouseMoveHandler);
+        document.removeEventListener('mouseup', mouseUpHandler);
+    };
+
+    resizer.addEventListener('mousedown', mouseDownHandler);
+
+
+    // --- EXISTING LOGIC (Consolidated) ---
+    let currentMainTab = 'read';
+
+    function switchMainTab(tabId, navEl) {
+        currentMainTab = tabId;
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+        navEl.classList.add('active');
+        document.querySelectorAll('.panel-content').forEach(el => el.classList.remove('active'));
+        document.getElementById(`tab-${tabId}`).classList.add('active');
+
+        const titles = {
+            'read': 'Read & Paginate', 'create': 'Insert Row', 'update': 'Update Row', 'delete': 'Delete Row',
+            'list_tables': 'List Tables', 'schema': 'Table Info', 'create_table': 'Create Table', 'drop_table': 'Drop Table',
+            'health': 'System Health', 'sql': 'Raw SQL'
+        };
+        document.getElementById('activeTitle').innerText = titles[tabId];
+        
+        const tbl = document.getElementById('tableSelector').value;
+        document.getElementById('inp-drop-table-name').value = tbl;
+        generateSnippets();
+    }
+
+    function switchOutputTab(tabId, btnEl) {
+        document.querySelectorAll('.res-tab').forEach(el => el.classList.remove('active'));
+        btnEl.classList.add('active');
+        document.querySelectorAll('.response-body').forEach(el => el.classList.remove('active'));
+        document.getElementById(`out-${tabId}`).classList.add('active');
+        generateSnippets();
+    }
+
+    function updateContext() {
+        const tbl = document.getElementById('tableSelector').value;
+        
+        // Update JSON defaults
+        document.getElementById('editor-create').value = JSON.stringify({ "data": { "col": "val" } }, null, 2);
+        document.getElementById('editor-update').value = JSON.stringify({ "data": { "col": "new" }, "where": { "id": 1 } }, null, 2);
+        document.getElementById('editor-delete').value = JSON.stringify({ "where": { "id": 1 } }, null, 2);
+        document.getElementById('editor-create_table').value = JSON.stringify({ "columns": { "id": "INTEGER", "name": "VARCHAR" } }, null, 2);
+        
+        const sqlEd = document.getElementById('editor-sql');
+        if(sqlEd.value.includes('FROM')) sqlEd.value = `SELECT * FROM ${tbl} LIMIT 5`;
+        
+        generateSnippets();
+    }
+
+    function getRequestConfig() {
+        const panel = document.getElementById(`tab-${currentMainTab}`);
+        const cat = panel.getAttribute('data-category');
+        const method = panel.getAttribute('data-method');
+        const tbl = document.getElementById('tableSelector').value;
+        let url = `${window.location.origin}/api/v1`;
+        let body = null;
+
+        if (cat === 'data') {
+            url += `/${tbl}`;
+            if(panel.getAttribute('data-suffix')) url += panel.getAttribute('data-suffix');
+            if (currentMainTab === 'read') {
+                const p = new URLSearchParams();
+                ['limit', 'offset', 'order', 'where'].forEach(k => {
+                    const val = document.getElementById(k === 'order' ? 'inp-order' : k === 'where' ? 'inp-where-simple' : `inp-${k}`).value;
+                    if(val) p.append(k === 'order' ? 'order_by' : k, val);
+                });
+                if(p.toString()) url += `?${p.toString()}`;
+            } else {
+                try { body = JSON.parse(document.getElementById(`editor-${currentMainTab}`).value); } catch(e){}
+            }
+        } else if (cat === 'table_global') {
+            url += '/tables';
+        } else if (cat === 'table_specific') {
+            url += `/tables/${tbl}/info`;
+        } else if (cat === 'table_named') {
+            const t = currentMainTab === 'create_table' ? document.getElementById('inp-new-table-name').value : document.getElementById('inp-drop-table-name').value;
+            url += `/tables/${t || 'name'}`;
+            if(currentMainTab === 'create_table') try { body = JSON.parse(document.getElementById('editor-create_table').value); } catch(e){}
+        } else if (cat === 'system') {
+            url += panel.getAttribute('data-url');
+            if (currentMainTab === 'sql') body = { sql: document.getElementById('editor-sql').value };
+        }
+        return { method, url, body };
+    }
+
+    function generateSnippets() {
+        const { method, url, body } = getRequestConfig();
+        const bStr = body ? JSON.stringify(body, null, 2) : null;
+
+        // cURL
+        let curl = `curl -X ${method} "${url}"`;
+        if (bStr) curl += ` \\\n  -H "Content-Type: application/json" \\\n  -d '${JSON.stringify(body)}'`;
+        document.getElementById('out-curl').innerText = curl;
+
+        // JS
+        let js = `fetch("${url}", {\n  method: "${method}",\n`;
+        if (bStr) js += `  headers: {"Content-Type": "application/json"},\n  body: JSON.stringify(${bStr.replace(/\n/g, '')})\n`;
+        js += `}).then(r => r.json()).then(console.log);`;
+        document.getElementById('out-js').innerText = js;
+
+        // Python
+        let py = `import requests\n\nurl = "${url}"\n`;
+        if (currentMainTab === 'read') {
+             py += `# Pagination Example\nwhile True:\n    res = requests.get(url)\n    if not res.json(): break\n    # logic here...`;
+        } else {
+            if (bStr) { py += `payload = ${bStr}\nres = requests.${method.toLowerCase()}(url, json=payload)\n`; }
+            else { py += `res = requests.${method.toLowerCase()}(url)\n`; }
+            py += `print(res.json())`;
+        }
+        document.getElementById('out-python').innerText = py;
+    }
+
+    async function executeRequest() {
+        const { method, url, body } = getRequestConfig();
+        switchOutputTab('response', document.querySelector('.res-tab:first-child'));
+        
+        const stEl = document.getElementById('status-display');
+        const outEl = document.getElementById('out-response');
+        stEl.innerText = 'Running...'; outEl.innerText = 'Sending...';
+
+        try {
+            const relUrl = url.replace(window.location.origin, '');
+            const opts = { method, headers: {'Content-Type': 'application/json'} };
+            if (body && method !== 'GET') opts.body = JSON.stringify(body);
+
+            const t0 = performance.now();
+            const res = await fetch(relUrl, opts);
+            const data = await res.json();
+            const t1 = (performance.now() - t0).toFixed(0);
+
+            stEl.innerText = `${res.status} ${res.statusText} • ${t1}ms`;
+            stEl.className = `res-status ${res.ok ? 'code-200' : 'code-err'}`;
+            outEl.innerText = JSON.stringify(data, null, 2);
+        } catch (e) {
+            stEl.innerText = 'Error'; outEl.innerText = e.message;
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        updateContext();
+        document.querySelectorAll('input, textarea').forEach(el => el.addEventListener('input', generateSnippets));
+    });
+</script>
+{% endblock %}

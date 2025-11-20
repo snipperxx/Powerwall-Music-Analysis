@@ -1,0 +1,134 @@
+{% extends "admin.html" %}
+
+{% block title %}admin - db{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin-db.css') }}">
+
+<!-- Using a custom full-width container -->
+<div class="admin-container" style="padding: 0 !important;">
+    <div class="db-layout">
+        <!-- Sidebar: Tabs & Tables -->
+        <aside class="db-sidebar">
+            <!-- Mode Switcher (Tabs) -->
+            <div class="sidebar-section">
+                <div class="view-tabs">
+                    <button class="tab-btn active" data-tab="explorer">Explorer</button>
+                    <button class="tab-btn" data-tab="console">SQL Console</button>
+                </div>
+            </div>
+
+            <!-- Search & Refresh -->
+            <div class="sidebar-section search-row">
+                <input type="text" id="tableSearch" class="compact-search" placeholder="Search tables...">
+                <button id="refreshTablesBtn" class="btn-icon-small" title="Refresh">↻</button>
+            </div>
+
+            <!-- Table List -->
+            <div id="tableList" class="table-list">
+                <div class="loading-spinner">Loading...</div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="db-main">
+            
+            <!-- TAB 1: DATA EXPLORER -->
+            <div id="tab-explorer" class="tab-content active full-height-tab">
+                
+                <!-- Toolbar -->
+                <div class="explorer-toolbar">
+                    <div class="toolbar-left">
+                        <h2 id="activeTableName">Select a table</h2>
+                        <span id="tableSchemaInfo" class="schema-badge"></span>
+                    </div>
+                    <div class="toolbar-right">
+                        <select id="limitSelect">
+                            <option value="10">10</option>
+                            <option value="50">50</option>
+                            <option value="100" selected>100</option>
+                            <option value="500">500</option>
+                            <option value="1000">1000</option>
+                        </select>
+                        <button id="btnStats" class="btn-secondary">Analysis</button>
+                        <button id="btnExport" class="btn-secondary">Export</button>
+                    </div>
+                </div>
+
+                <!-- Filter Bar -->
+                <div id="filterContainer" class="filter-container disabled">
+                    <div class="filter-inputs">
+                        <select id="filterCol"><option value="">Col</option></select>
+                        <select id="filterOp">
+                            <option value="ILIKE">contains</option>
+                            <option value="=">equals</option>
+                            <option value=">">&gt;</option>
+                            <option value="<">&lt;</option>
+                        </select>
+                        <input type="text" id="filterVal" placeholder="Value">
+                        <button id="btnAddFilter" class="btn-small">+</button>
+                    </div>
+                    <div id="activeFilters" class="active-filters-list"></div>
+                    <button id="btnClearFilters" class="btn-text text-danger">Clear</button>
+                </div>
+
+                <!-- Explorer Results (Fills remaining height) -->
+                <div id="explorerResults" class="results-container flex-grow">
+                    <div class="table-wrapper full-height">
+                        <table id="explorerTable">
+                            <thead id="explorerHead"></thead>
+                            <tbody id="explorerBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Footer Pagination -->
+                <div class="db-footer">
+                    <span id="explorerPageInfo">Ready</span>
+                    <div class="pagination-controls">
+                        <button id="expPrevBtn" disabled>Prev</button>
+                        <button id="expNextBtn" disabled>Next</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: SQL CONSOLE -->
+            <div id="tab-console" class="tab-content full-height-tab">
+                <div class="console-layout">
+                    <div class="sql-editor-wrapper">
+                        <textarea id="sqlInput" spellcheck="false" placeholder="SELECT * FROM ...">SELECT * FROM information_schema.tables;</textarea>
+                        <div class="console-actions">
+                            <button id="executeBtn" class="btn-primary">Run Query</button>
+                            <button id="consoleClearBtn" class="btn-secondary">Clear</button>
+                            <span id="statusMsg" class="status-msg"></span>
+                        </div>
+                    </div>
+                    
+                    <div id="consoleResults" class="results-container flex-grow hidden">
+                        <div class="table-wrapper full-height">
+                            <table id="consoleTable">
+                                <thead id="consoleHead"></thead>
+                                <tbody id="consoleBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<!-- Row Detail Modal (Same as before) -->
+<div id="rowModal" class="modal-overlay hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Row Details</h3>
+            <button class="close-modal">×</button>
+        </div>
+        <div id="modalBody" class="modal-body-scroll"></div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/admin-db.js') }}"></script>
+{% endblock %}

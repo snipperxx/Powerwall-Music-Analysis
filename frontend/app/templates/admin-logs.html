@@ -1,0 +1,47 @@
+{% extends "admin.html" %}
+{% block title %}admin - logs{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+
+<div class="admin-container">
+    <!-- Nav -->
+    <div class="admin-nav">
+        <a href="{{ url_for('admin.admin_dashboard') }}" class="nav-link">Dashboard</a>
+        <span class="nav-separator">/</span>
+        <span class="nav-current">Server Logs</span>
+    </div>
+
+    <div class="admin-header">
+        <div class="header-meta">Reading from /logs/server.log</div>
+        <div class="logs-toolbar">
+            <button onclick="window.location.reload()" class="btn-secondary">Refresh</button>
+            <button id="clearLogsBtn" class="btn-secondary">Clear Logs</button>
+        </div>
+    </div>
+
+    <div class="terminal-window" id="logOutput">
+        {{ log_content }}
+    </div>
+</div>
+
+<script>
+    // Auto scroll to bottom
+    const terminal = document.getElementById('logOutput');
+    terminal.scrollTop = terminal.scrollHeight;
+
+    // Simple coloring
+    const raw = terminal.innerHTML;
+    const colored = raw.replace(/ERROR/g, '<span class="log-ERROR">ERROR</span>')
+                       .replace(/WARNING/g, '<span class="log-WARNING">WARNING</span>');
+    terminal.innerHTML = colored;
+
+    // Clear function
+    document.getElementById('clearLogsBtn').onclick = () => {
+        if(confirm('Delete all log history?')) {
+            fetch('/admin/logs/clear', {method: 'POST'})
+            .then(() => window.location.reload());
+        }
+    };
+</script>
+{% endblock %}

@@ -1,0 +1,158 @@
+erDiagram
+    %% CORE METADATA
+    unique_artists {
+        VARCHAR artist_id PK
+    }
+
+    metadata_songs {
+        VARCHAR song_id PK
+        VARCHAR track_id FK "Links to analysis_songs"
+        VARCHAR artist_id FK "Links to unique_artists"
+        VARCHAR title
+        VARCHAR artist_name
+        VARCHAR release
+        DOUBLE artist_hotttnesss
+        DOUBLE song_hotttnesss
+        INT year
+        VARCHAR genre
+    }
+
+    song_titles {
+        VARCHAR file_name PK "Likely matches track_id"
+        VARCHAR title
+    }
+
+    artist_similarty {
+        VARCHAR artist_id FK
+        VARCHAR similar_id FK
+    }
+
+    metadata_artist_terms {
+        VARCHAR song_id FK
+        VARCHAR term
+        INTEGER term_index
+    }
+
+    %% AUDIO ANALYSIS (Echo Nest / MSD style)
+    analysis_songs {
+        VARCHAR track_id PK
+        INTEGER analysis_sample_rate
+        DOUBLE duration
+        DOUBLE tempo
+        INTEGER key
+        DOUBLE loudness
+        INTEGER time_signature
+        VARCHAR audio_md5
+    }
+
+    %% SEGMENT DATA (Detailed Time Series)
+    other_analysis_features {
+        VARCHAR song_id FK
+        INTEGER segment_index
+        DOUBLE start_times
+    }
+
+    segments_pitches {
+        VARCHAR song_id FK
+        INTEGER segment_index
+        DOUBLE pitch_0_to_11 "12 columns of pitch data"
+    }
+
+    segments_timbre {
+        VARCHAR song_id FK
+        INTEGER segment_index
+        DOUBLE timbre_0_to_11 "12 columns of timbre data"
+    }
+
+    %% AGGREGATED FEATURES
+    song_features {
+        VARCHAR song_id FK
+        DOUBLE pitch_stats "Mean/Std/etc"
+        DOUBLE timbre_stats
+        DOUBLE energy_stats
+    }
+
+    song_features_normalized {
+        VARCHAR song_id FK
+        DOUBLE normalized_stats "Normalized feature columns"
+    }
+
+    song_features_emb_3d {
+        VARCHAR song_id FK
+        FLOAT UMAP1
+        FLOAT UMAP2
+        FLOAT UMAP3
+    }
+
+    %% USER INTERACTION
+    train_triplets {
+        VARCHAR user_id PK
+        VARCHAR song_id FK
+        BIGINT play_count
+    }
+
+    %% GENRE CLASSIFICATION
+    genre_names {
+        INTEGER group_id PK
+        VARCHAR group_name
+    }
+
+    genre_details {
+        VARCHAR genre PK
+        INTEGER group_id FK
+        SMALLINT color_r
+        SMALLINT color_g
+        SMALLINT color_b
+    }
+
+    %% STREAMING DATA (Spotify style IDs - Distinct from MSD IDs)
+    stream_by_categories {
+        VARCHAR track_id PK
+        TIMESTAMP_NS chart_date
+        VARCHAR country
+        BIGINT streams
+        VARCHAR artists
+        VARCHAR track_name
+    }
+
+    stream_monthly_best {
+        VARCHAR track_id FK
+        BIGINT year
+        BIGINT month
+        VARCHAR country
+        HUGEINT total_streams
+    }
+
+    stream_yearly_best {
+        VARCHAR track_id FK
+        BIGINT year
+        VARCHAR country
+        HUGEINT total_streams
+    }
+
+    %% RELATIONSHIPS
+
+    unique_artists ||--|| metadata_songs : "performs"
+    unique_artists ||--|| artist_similarty : "has similarity"
+    
+    metadata_songs ||--|| analysis_songs : "has audio analysis"
+    metadata_songs ||--|| song_titles : "matches file_name"
+    metadata_songs ||--|| metadata_artist_terms : "tagged with"
+    metadata_songs ||--|| train_triplets : "listened by"
+    
+    metadata_songs ||--|| segments_pitches : "contains"
+    metadata_songs ||--|| segments_timbre : "contains"
+    metadata_songs ||--|| other_analysis_features : "contains"
+    
+    metadata_songs ||--|| song_features : "aggregated stats"
+    metadata_songs ||--|| song_features_normalized : "normalized stats"
+    metadata_songs ||--|| song_features_emb_3d : "3D embedding"
+
+    %% Genre Logic
+    genre_names ||--|| genre_details : "groups"
+    %% metadata_songs.genre likely references genre_details.genre string match
+    genre_details |o--|| metadata_songs : "classifies"
+
+    %% Streaming Cluster (Note: These tables use different ID formats in sample data, but relate to each other)
+    stream_by_categories ||--|| stream_monthly_best : "aggregates to"
+    stream_monthly_best ||--|| stream_yearly_best : "aggregates to"
