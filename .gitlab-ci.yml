@@ -4,7 +4,7 @@ stages:
 build-and-push:
   stage: build
   image:
-    name: gcr.io/kaniko-project/executor:v1.14.0-debug
+    name: gcr.io/kaniko-project/executor:v1.24.0-debug
     entrypoint: [""]
   variables:
     IMAGE_TAG: $DO_REGISTRY_NAME/powerwall:latest
@@ -27,6 +27,7 @@ build-and-push:
       --context "${CI_PROJECT_DIR}/frontend"
       --dockerfile "${CI_PROJECT_DIR}/frontend/Dockerfile"
       --destination "${IMAGE_TAG}"
+      --use-new-run
   only:
     - main
     - v0.1

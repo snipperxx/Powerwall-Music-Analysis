@@ -1,0 +1,21 @@
+# frontend/.dockerignore
+
+# Ignore logs (these are in your file tree!)
+logs/
+*.log
+app/logs/
+
+# Ignore Python Cache (these are in your file tree!)
+__pycache__
+**/**/__pycache__
+*.pyc
+*.pyo
+
+# Ignore Virtual Env (If it exists locally)
+venv
+.venv
+env
+
+# Ignore Git
+.git
+.gitlab-ci.yml
