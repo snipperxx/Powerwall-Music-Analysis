@@ -506,21 +506,10 @@ tr:hover td {
     flex-shrink: 0;
 }
 .pagination-controls button {
-    background: #111;
-    border: 1px solid #333;
-    color: #fff;
     padding: 3px 10px;
     font-size: 0.8rem;
     margin-left: 5px;
     border-radius: 3px;
-}
-.pagination-controls button:hover {
-    border-color: #666;
-}
-.pagination-controls button:disabled {
-    opacity: 0.3;
-    cursor: default;
-    border-color: #222;
 }
 
 /* Pagination Styling */
@@ -538,29 +527,29 @@ tr:hover td {
 .page-btn {
     padding: 5px 10px;
     border: 1px solid #ddd;
-    background: #fff;
+    background: var(--bg-dark);
     border-radius: 4px;
     font-size: 0.9rem;
-    color: #333;
+    color: white;
     min-width: 32px;
     text-align: center;
 }
 
 .page-btn:hover:not(:disabled) {
-    background-color: #f0f0f0;
+    background-color: var(--border-color);
     border-color: #bbb;
+    color: white;
 }
 
 .page-btn.active {
-    background-color: #007bff; /* Or your primary color */
-    color: white;
-    border-color: #007bff;
+    background-color: var(--accent); /* Or your primary color */
+    color: var(--bg-dark);
+    border-color: var(--accent);
     font-weight: bold;
 }
 
 .page-btn:disabled {
     opacity: 0.5;
-    cursor: not-allowed;
 }
 
 .page-dots {
@@ -787,7 +776,6 @@ tr:hover td {
 .nav-card.disabled {
     opacity: 0.6;
     border-style: dashed;
-    cursor: not-allowed;
 }
 .coming-soon-badge {
     margin-top: auto;

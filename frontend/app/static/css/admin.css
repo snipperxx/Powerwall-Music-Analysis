@@ -46,6 +46,7 @@ main { min-height: 100vh; }
     font-size: 0.9rem;
     border: none;
     transition: background 0.2s;
+    white-space: nowrap;
 }
 
 .btn-primary {
@@ -71,6 +72,7 @@ main { min-height: 100vh; }
     font-family: var(--font-mono);
     border-radius: 4px;
     outline: none;
+    width: 100%; /* Ensure inputs fill container on mobile */
 }
 .form-input:focus { border-color: var(--accent); }
 
@@ -102,9 +104,12 @@ main { min-height: 100vh; }
 
 /* --- 3. Layout & Navigation --- */
 .container {
-    max-width: 1400px;
+    /* OPTIMIZED: Fluid width for Ultra-Wide screens */
+    width: 100%;
+    max-width: 96vw; 
     margin: 0 auto;
-    padding: 0 4rem;
+    /* OPTIMIZED: Dynamic padding based on viewport width */
+    padding: 0 max(1.5rem, 2vw);
 }
 
 /* Main Header */
@@ -112,12 +117,17 @@ main { min-height: 100vh; }
     position: fixed; top: 0; left: 0; width: 100%;
     z-index: 1000;
     padding: 1.5rem 0;
-    background: rgba(0, 0, 0, 0.5);
-    backdrop-filter: blur(10px);
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border-color);
+    transition: padding 0.3s ease;
 }
 
-.main-header .container { display: flex; justify-content: space-between; align-items: center; }
+.main-header .container { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+}
 
 .logo {
     font-size: 1.5rem; font-weight: 600; color: var(--white);
@@ -132,9 +142,8 @@ main { min-height: 100vh; }
 /* Admin Wrapper */
 .admin-container {
     /* Padding top accounts for fixed header */
-    padding: 120px 2rem 2rem 2rem;
+    padding: 100px 2rem 2rem 2rem;
     
-    /* Change height to min-height and allow scrolling */
     min-height: 100vh;
     height: auto; 
     overflow-y: auto;
@@ -144,7 +153,7 @@ main { min-height: 100vh; }
     flex-direction: column;
 }
 
-.admin-nav { margin-bottom: 1rem; display: flex; gap: 1rem; align-items: center; flex-shrink: 0; }
+.admin-nav { margin-bottom: 1rem; display: flex; gap: 1rem; align-items: center; flex-shrink: 0; flex-wrap: wrap; }
 .nav-link { color: var(--text-gray); text-decoration: none; font-size: 0.9rem; }
 .nav-link:hover { color: var(--white); }
 .nav-separator { color: var(--border-color); }
@@ -153,39 +162,49 @@ main { min-height: 100vh; }
 /* --- 4. Dashboard Components --- */
 .dashboard-grid {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;
+    margin-bottom: 0.5rem;
 }
 
 .dash-card {
     background: var(--bg-panel); border: 1px solid var(--border-color); padding: 2rem;
     border-radius: 8px; transition: all 0.2s; display: flex; flex-direction: column;
-    text-decoration: none; color: inherit; min-height: 125px;
+    text-decoration: none; color: inherit; min-height: 150px; position: relative;
 }
-.dash-card:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.3); }
+.dash-card:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
 
 .stat-card {
-    background: linear-gradient(145deg, #0a0a0a, #111); align-items: center; justify-content: center; min-height: 150px;
+    background: linear-gradient(145deg, #0a0a0a, #111); align-items: center; justify-content: center; text-align: center;
 }
-.stat-value { font-size: 2.5rem; color: var(--accent); font-weight: 700; line-height: 1; margin-bottom: 0.5rem; }
-.stat-label { font-size: 0.8rem; color: var(--text-gray); letter-spacing: 0.05em; }
+.stat-value { font-size: 2.5rem; color: var(--accent); font-weight: 700; line-height: 1; margin-bottom: 0.5rem; font-family: var(--font-mono); }
+.stat-label { font-size: 0.8rem; color: var(--text-gray); letter-spacing: 0.05em; text-transform: uppercase; }
+
+/* Content Cards */
+.card-icon { font-size: 2rem; margin-bottom: 1rem; color: var(--white); }
+.card-title { font-size: 1.2rem; margin-bottom: 0.5rem; font-weight: 500; color: var(--white); }
+.card-desc { font-size: 0.9rem; color: var(--text-gray); line-height: 1.5; flex-grow: 1; }
+.card-action { margin-top: auto; color: var(--accent); font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
 
 /* Logs View */
 .logs-toolbar { display: flex; justify-content: flex-end; gap: 1rem; }
 .terminal-window {
     background: #000; border: 1px solid var(--gray); border-radius: 4px;
-    padding: 1rem; height: 600px; overflow-y: auto;
+    padding: 1rem; 
+    /* OPTIMIZED: Responsive height */
+    height: 600px;
+    max-height: 70vh; 
+    overflow-y: auto;
     font-family: 'Courier New', Courier, monospace; font-size: 0.85rem;
     color: #ccc; white-space: pre-wrap; box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
 }
 
-/* --- 7. Advanced API Console Layout (Horizontal Split) --- */
+/* --- 5. Advanced API Console Layout (Horizontal Split) --- */
 
 /* Main Wrapper */
 .api-console-wrapper {
     display: flex;
-    
     /* Calc: 100vh - Header(120px) - Nav(40px) - Margins(40px) */
     height: calc(100vh - 200px);
-    
+    min-height: 500px; /* Prevent it getting too small on short screens */
     background: var(--bg-panel);
     border: 1px solid var(--border-color);
     border-radius: 8px;
@@ -236,13 +255,13 @@ main { min-height: 100vh; }
 .bg-del { color: #f54242; background: rgba(245, 66, 66, 0.15); }
 .bg-sql { color: #b042f5; background: rgba(176, 66, 245, 0.15); }
 
-/* Main Workspace Area (Holds Header + Body) */
+/* Main Workspace Area */
 .console-main {
     flex: 1;
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    min-width: 0; /* Prevents flex child overflow */
+    min-width: 0;
 }
 
 .panel-header {
@@ -263,7 +282,7 @@ main { min-height: 100vh; }
 
 /* LEFT PANE: Inputs */
 .pane-left {
-    flex: 1; /* Initial grow */
+    flex: 1; 
     display: flex;
     flex-direction: column;
     min-width: 300px;
@@ -275,12 +294,11 @@ main { min-height: 100vh; }
 
 /* RIGHT PANE: Response */
 .pane-right {
-    flex: 1; /* Initial grow */
+    flex: 1;
     display: flex;
     flex-direction: column;
     min-width: 300px;
     background: #050505;
-    /* Width set dynamically via inline style or flex */
 }
 
 /* RESIZER BAR */
@@ -329,12 +347,12 @@ main { min-height: 100vh; }
 .code-200 { color: var(--accent); }
 .code-err { color: #ff4444; }
 
-/* Response Body with Scrollbar Fixes */
+/* Response Body */
 .response-body {
     flex: 1; padding: 1rem; overflow-y: auto;
     font-family: 'Courier New', monospace; font-size: 0.85rem; color: #aaa;
     white-space: pre-wrap; display: none;
-    pointer-events: auto; /* Fix scroll interaction */
+    pointer-events: auto;
     scroll-behavior: smooth;
 }
 .response-body.active { display: block; }
@@ -365,8 +383,7 @@ main { min-height: 100vh; }
 .config-table-wrapper { 
     border: 1px solid var(--border-color); 
     border-radius: 4px; 
-    overflow: hidden; 
-    margin-top: 1.5rem;
+    overflow: hidden;
 }
 
 /* Table Styles */
@@ -403,98 +420,13 @@ main { min-height: 100vh; }
     color: #ddd; 
 }
 
-/* --- Dashboard Styles --- */
-
-.dashboard-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 1.5rem;
-    margin-bottom: 2rem;
-}
-
-.dash-card {
-    background: var(--bg-panel);
-    border: 1px solid var(--border-color);
-    padding: 2rem;
-    border-radius: 8px;
-    transition: all 0.2s;
-    display: flex;
-    flex-direction: column;
-    text-decoration: none;
-    color: inherit;
-    min-height: 180px;
-    position: relative;
-}
-
-.dash-card:hover {
-    transform: translateY(-4px);
-    border-color: rgba(255, 255, 255, 0.3);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-}
-
-/* Stat Cards (Top Row) */
-.stat-card {
-    background: linear-gradient(145deg, #0a0a0a, #111);
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    min-height: 150px;
-}
-
-.stat-value {
-    font-size: 2.5rem;
-    color: var(--accent);
-    font-weight: 700;
-    line-height: 1;
-    margin-bottom: 0.5rem;
-    font-family: var(--font-mono);
-}
-
-.stat-label {
-    font-size: 0.8rem;
-    color: var(--text-gray);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-}
-
-/* Content Cards (Bottom Row) */
-.card-icon {
-    font-size: 2rem;
-    margin-bottom: 1rem;
-    color: var(--white);
-}
-
-.card-title {
-    font-size: 1.2rem;
-    margin-bottom: 0.5rem;
-    font-weight: 500;
-    color: var(--white);
-}
-
-.card-desc {
-    font-size: 0.9rem;
-    color: var(--text-gray);
-    line-height: 1.5;
-    margin-bottom: 1rem;
-    flex-grow: 1;
-}
-
-.card-action {
-    margin-top: auto;
-    color: var(--accent);
-    font-size: 0.85rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-}
-
 /* --- Admin Header & Meta --- */
 
 .admin-header {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    margin-bottom: 1.5rem;
+    margin-bottom: 2rem;
     border-bottom: 1px solid var(--border-color);
     padding-bottom: 1rem;
 }
@@ -513,13 +445,149 @@ main { min-height: 100vh; }
     font-family: var(--font-mono);
 }
 
-/* Responsive */
+/* =========================================
+   RESPONSIVE OPTIMIZATION
+   ========================================= */
+
+/* --- 1. ULTRA WIDE SCREENS (>1920px / 4K) --- */
+@media (min-width: 1921px) {
+    :root {
+        /* Slightly scale up text for huge monitors */
+        font-size: 18px; 
+    }
+    
+    .container {
+        /* Cap width so it doesn't span 4000px, but keep it generous */
+        max-width: 2560px;
+        padding: 0 3rem;
+    }
+    
+    .dashboard-grid {
+        /* Bigger cards for bigger screens */
+        grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+        gap: 2rem;
+    }
+    
+    .dash-card { padding: 3rem; }
+    .stat-value { font-size: 3.5rem; }
+    
+    .terminal-window {
+        /* Let terminal grow tall on vertical 4K setups */
+        max-height: 80vh; 
+        height: 800px; 
+    }
+}
+
+/* --- 2. MOBILE & TABLET SCREENS (<1024px) --- */
+@media (max-width: 1024px) {
+    .container { max-width: 100%; }
+    .admin-container { padding: 100px 1.5rem 2rem 1.5rem; }
+}
+
+/* --- 3. MOBILE SCREENS (<768px) --- */
 @media (max-width: 768px) {
-    .container { padding: 0 2rem; }
-    .admin-container { padding: 100px 1rem 1rem 1rem; }
-    .console-body { flex-direction: column; }
-    .resizer { display: none; }
-    .console-sidebar { display: none; }
-    .add-config-form { flex-direction: column; }
-    .form-group { width: 100%; }
+    /* Layout & Spacing */
+    :root { font-size: 14px; }
+    .container { padding: 0 1rem; }
+    .admin-container { padding: 100px 1.5rem 2rem 1.5rem }
+    
+    /* Header & Nav */
+    .main-header { padding: 1rem 0; }
+    .main-header .container { flex-direction: column; gap: 0.5rem; align-items: center; }
+    .main-nav ul { gap: 1rem; width: 100%; overflow-x: auto; padding-bottom: 5px; }
+    .main-nav a { white-space: nowrap; }
+    
+    /* Dashboard */
+    .dashboard-grid { grid-template-columns: 1fr; } /* Stack cards */
+    
+    /* Admin Header (Logs Page) */
+    .admin-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+    .header-meta { width: 100%; word-break: break-all; }
+    .logs-toolbar { width: 100%; justify-content: space-between; margin-top: 0.5rem; }
+    .terminal-window { height: 60vh; font-size: 0.75rem; }
+
+    /* Configuration Forms */
+    .add-config-form { flex-direction: column; align-items: stretch; }
+    .add-config-form button { margin-top: 0.5rem; }
+    .config-table-wrapper { overflow-x: auto; }
+    .config-table { min-width: 600px; /* Force scroll */ }
+
+    /* --- COMPLEX: API Console Mobile Transformation --- */
+    /* Break out of fixed height app-mode into scrolling website mode */
+    .api-console-wrapper {
+        height: auto;
+        min-height: 0;
+        flex-direction: column;
+        border: none;
+        background: transparent;
+    }
+    
+    /* Sidebar becomes a top horizontal scroll menu */
+    .console-sidebar {
+        width: 100%;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+        background: var(--bg-panel);
+        border-radius: 8px 8px 0 0;
+        overflow-x: auto;
+        flex-direction: row;
+    }
+    
+    /* Hide non-essential sidebar elements */
+    .sidebar-header, .nav-group-title { display: none; }
+    
+    .console-nav {
+        display: flex;
+        padding: 0.5rem;
+    }
+    
+    .nav-item {
+        padding: 0.5rem 1rem;
+        white-space: nowrap;
+        border-left: none;
+        border-bottom: 2px solid transparent;
+        background: transparent;
+    }
+    .nav-item.active {
+        background: rgba(255,255,255,0.05);
+        border-bottom-color: var(--accent);
+    }
+    
+    /* Main Content Area */
+    .console-main {
+        border: 1px solid var(--border-color);
+        border-top: none;
+        background: var(--bg-panel);
+        border-radius: 0 0 8px 8px;
+    }
+    
+    .panel-header {
+        height: auto;
+        padding: 1rem;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+
+    /* Stack the Panes (Input top, Output bottom) */
+    .console-body { flex-direction: column; height: auto; }
+    .resizer { display: none; } /* Hide drag handle */
+    
+    /* Pane Left (Input) */
+    .pane-left {
+        width: 100%;
+        min-height: auto;
+        flex: none; /* Don't grow/shrink, just fit content */
+        border-bottom: 1px solid var(--border-color);
+    }
+    .panel-content { padding: 1rem; }
+    
+    /* Pane Right (Output) */
+    .pane-right {
+        width: 100%;
+        min-height: 400px; /* Give space for result */
+        flex: none;
+    }
+    .response-body { display: block; height: 400px; } /* Force visible height */
 }

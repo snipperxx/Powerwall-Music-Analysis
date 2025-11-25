@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>{% block title %}iama - interactive atlas of music analytics{% endblock %}</title>
     <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='assets/iama-logo.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,14 +22,22 @@
                 <!-- <img src="{{ url_for('static', filename='assets/iama-logo.png') }}" alt="iama logo"> -->
                 <span>iama</span>
             </a>
+
+            <!-- NEW: Hamburger Button -->
+            <button class="mobile-toggle" aria-label="Toggle Menu" onclick="toggleMenu()">
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
+
             <nav class="main-nav">
                 <ul>
-                    <li><a href="{{ url_for('main.feature', feature_name='genre-classification') }}">genre classification</a></li>
-                    <li><a href="{{ url_for('main.feature', feature_name='trends') }}">trends</a></li>
-                    <li><a href="{{ url_for('main.feature', feature_name='choropleth') }}">map</a></li>
-                    <li><a href="{{ url_for('main.feature', feature_name='artist-network') }}">network</a></li>
-                    <li><a href="{{ url_for('main.feature', feature_name='recommendations') }}">recommendations</a></li>
-                    <li><a href="{{ url_for('main.feature', feature_name='pattern-recognition') }}">pattern recognition</a></li>
+                    <!-- Added onclick="toggleMenu()" to links so menu closes after clicking on mobile -->
+                    <li><a href="{{ url_for('main.feature', feature_name='genre-classification') }}" onclick="toggleMenu()">genre classification</a></li>
+                    <li><a href="{{ url_for('main.feature', feature_name='trends') }}" onclick="toggleMenu()">trends</a></li>
+                    <li><a href="{{ url_for('main.feature', feature_name='choropleth') }}" onclick="toggleMenu()">map</a></li>
+                    <li><a href="{{ url_for('main.feature', feature_name='artist-network') }}" onclick="toggleMenu()">network</a></li>
+                    <li><a href="{{ url_for('main.feature', feature_name='recommendations') }}" onclick="toggleMenu()">recommendations</a></li>
+                    <li><a href="{{ url_for('main.feature', feature_name='pattern-recognition') }}" onclick="toggleMenu()">pattern recognition</a></li>
                 </ul>
             </nav>
         </div>
@@ -53,5 +61,34 @@
     <script src="{{ url_for('static', filename='js/audio.js') }}"></script>
     <script src="{{ url_for('static', filename='js/animations.js') }}"></script>
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+    <script>
+        // Toggle Mobile Menu
+        function toggleMenu() {
+            // Only toggle if we are on a small screen where the button is visible
+            if (window.getComputedStyle(document.querySelector('.mobile-toggle')).display !== 'none') {
+                const nav = document.querySelector('.main-nav');
+                const toggle = document.querySelector('.mobile-toggle');
+                const body = document.body;
+
+                nav.classList.toggle('active');
+                toggle.classList.toggle('active');
+
+                // Prevent scrolling background when menu is open
+                if (nav.classList.contains('active')) {
+                    body.style.overflow = 'hidden';
+                } else {
+                    body.style.overflow = '';
+                }
+            }
+        }
+
+        function toggleSidePanel() {
+            // Only toggle on mobile
+            if (window.innerWidth <= 768) {
+                document.getElementById('sidePanel').classList.toggle('open');
+            }
+        }
+    </script>
 </body>
 </html>

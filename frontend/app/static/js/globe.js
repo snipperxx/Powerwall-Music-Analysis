@@ -414,6 +414,83 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
     }
 
+    // 1. Mobile Side Panel Toggle
+    function toggleMobilePanel() {
+        // Only activate this logic on small screens
+        if (window.innerWidth <= 768) {
+            const panel = document.getElementById('sidePanel');
+            panel.classList.toggle('open');
+        }
+    }
+
+    // 2. Prevent the panel from closing when clicking ITEMS inside it
+    document.getElementById('panelList').addEventListener('click', (e) => {
+        e.stopPropagation();
+    });
+
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+
+    canvas.addEventListener('mousedown', (e) => {
+        isDragging = false;
+        startX = e.clientX;
+        startY = e.clientY;
+    });
+
+    canvas.addEventListener('touchstart', (e) => {
+        isDragging = false;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+    }, {passive: false});
+
+    canvas.addEventListener('mousemove', (e) => {
+        // If moved more than 5 pixels, consider it a drag
+        if (Math.hypot(e.clientX - startX, e.clientY - startY) > 5) {
+            isDragging = true;
+        }
+    });
+
+    canvas.addEventListener('touchmove', (e) => {
+        if (Math.hypot(e.touches[0].clientX - startX, e.touches[0].clientY - startY) > 5) {
+            isDragging = true;
+        }
+    }, {passive: false});
+
+    // The actual click handler
+    canvas.addEventListener('click', (e) => {
+        if (isDragging) return; // Ignore if it was a drag/rotate
+
+        if (hoveredNode) {
+            selectArtist(hoveredNode.artist_id);
+        } else {
+            // Close mobile panel if clicking empty space
+            document.getElementById('sidePanel').classList.remove('open');
+        }
+    });
+
+    // 4. Handle Window Resize specifically for the Globe
+    window.addEventListener('resize', () => {
+        // Debounce resize
+        clearTimeout(window.resizeTimer);
+        window.resizeTimer = setTimeout(() => {
+            const newWidth = window.innerWidth;
+            const newHeight = window.innerHeight;
+            
+            canvas.width = newWidth * (window.devicePixelRatio || 1);
+            canvas.height = newHeight * (window.devicePixelRatio || 1);
+            canvas.style.width = `${newWidth}px`;
+            canvas.style.height = `${newHeight}px`;
+            
+            context.scale(window.devicePixelRatio || 1, window.devicePixelRatio || 1);
+            
+            projection.fitWidth(newWidth, {type: "Sphere"})
+                    .translate([newWidth / 2, newHeight / 2]);
+            
+            render();
+        }, 200);
+    });
+
     // Start
     render();
 });

@@ -2,6 +2,8 @@
 {% block title %}admin - api console{% endblock %}
 
 {% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+
 <div class="admin-container">
     <div class="admin-nav">
         <a href="{{ url_for('admin.admin_dashboard') }}" class="nav-link">dashboard</a>
@@ -11,7 +13,7 @@
 
     <div class="api-console-wrapper">
         
-        <!-- SIDEBAR -->
+        <!-- SIDEBAR (Vertical on Desktop, Horizontal Scroll on Mobile) -->
         <aside class="console-sidebar">
             <div class="sidebar-header">
                 <div class="sidebar-label">ACTIVE CONTEXT</div>
@@ -76,14 +78,14 @@
             
             <!-- Header -->
             <div class="panel-header">
-                <div>
+                <div style="min-width: 0;"> <!-- min-width fixes flex text overflow -->
                     <div class="panel-title" id="activeTitle">Read Data</div>
                     <div class="panel-desc" id="activeDesc">Fetch records with pagination support.</div>
                 </div>
                 <button class="btn-primary" onclick="executeRequest()">▶ Execute</button>
             </div>
 
-            <!-- HORIZONTAL SPLIT BODY -->
+            <!-- SPLIT BODY (Row on Desktop, Col on Mobile) -->
             <div class="console-body" id="consoleBody">
                 
                 <!-- LEFT PANE: Inputs -->
@@ -92,20 +94,20 @@
                     <div id="tab-read" class="panel-content active" data-category="data" data-method="GET">
                         <div class="input-group-row">
                             <div>
-                                <label class="label-clean">Limit (Page Size)</label>
-                                <input type="number" id="inp-limit" class="form-input" value="10" style="width: 100%;">
+                                <label class="label-clean">Limit</label>
+                                <input type="number" id="inp-limit" class="form-input" value="10">
                             </div>
                             <div>
-                                <label class="label-clean">Offset (Skip)</label>
-                                <input type="number" id="inp-offset" class="form-input" value="0" style="width: 100%;">
+                                <label class="label-clean">Offset</label>
+                                <input type="number" id="inp-offset" class="form-input" value="0">
                             </div>
                             <div>
                                 <label class="label-clean">Order By</label>
-                                <input type="text" id="inp-order" class="form-input" placeholder="id DESC" style="width: 100%;">
+                                <input type="text" id="inp-order" class="form-input" placeholder="id DESC">
                             </div>
                             <div>
                                 <label class="label-clean">Where (Simple JSON)</label>
-                                <input type="text" id="inp-where-simple" class="form-input" placeholder='{"id_gt": 0}' style="width: 100%;">
+                                <input type="text" id="inp-where-simple" class="form-input" placeholder='{"id_gt": 0}'>
                             </div>
                         </div>
                     </div>
@@ -165,7 +167,7 @@
                     </div>
                 </div>
 
-                <!-- RESIZER -->
+                <!-- RESIZER (Hidden on Mobile via CSS) -->
                 <div class="resizer" id="dragMe"></div>
 
                 <!-- RIGHT PANE: Response -->
@@ -180,10 +182,10 @@
                         <div class="res-status" id="status-display">Ready</div>
                     </div>
 
-                    <div id="out-response" class="response-body active" data-lenis-prevent>// Waiting...</div>
-                    <div id="out-curl" class="response-body" data-lenis-prevent></div>
-                    <div id="out-python" class="response-body" data-lenis-prevent></div>
-                    <div id="out-js" class="response-body" data-lenis-prevent></div>
+                    <div id="out-response" class="response-body active">// Waiting...</div>
+                    <div id="out-curl" class="response-body"></div>
+                    <div id="out-python" class="response-body"></div>
+                    <div id="out-js" class="response-body"></div>
                 </div>
 
             </div>
@@ -198,29 +200,22 @@
     const rightSide = document.getElementById('paneRight');
     const container = document.getElementById('consoleBody');
 
-    // The current position of mouse
     let x = 0;
     let leftWidth = 0;
 
     const mouseDownHandler = function(e) {
-        // Get the current mouse position
+        if(window.innerWidth < 768) return; // Disable on mobile
         x = e.clientX;
         leftWidth = leftSide.getBoundingClientRect().width;
-        
         resizer.classList.add('dragging');
-        document.body.style.cursor = 'col-resize'; // Force cursor
-        
-        // Attach the listeners to document
+        document.body.style.cursor = 'col-resize';
         document.addEventListener('mousemove', mouseMoveHandler);
         document.addEventListener('mouseup', mouseUpHandler);
     };
 
     const mouseMoveHandler = function(e) {
-        // How far the mouse has been moved
         const dx = e.clientX - x;
         const newLeftWidth = ((leftWidth + dx) * 100) / container.getBoundingClientRect().width;
-        
-        // Limit the width (e.g., between 20% and 80%)
         if(newLeftWidth > 20 && newLeftWidth < 80) {
             leftSide.style.flex = `${newLeftWidth} 1 0%`;
             rightSide.style.flex = `${100 - newLeftWidth} 1 0%`;
@@ -229,16 +224,28 @@
 
     const mouseUpHandler = function() {
         resizer.classList.remove('dragging');
-        document.body.style.cursor = ''; // Restore cursor
-
+        document.body.style.cursor = '';
         document.removeEventListener('mousemove', mouseMoveHandler);
         document.removeEventListener('mouseup', mouseUpHandler);
     };
 
     resizer.addEventListener('mousedown', mouseDownHandler);
 
+    // Reset layout on window resize to prevent "stuck" inline styles
+    window.addEventListener('resize', () => {
+        if (window.innerWidth < 768) {
+            leftSide.style.flex = 'none';
+            rightSide.style.flex = 'none';
+        } else {
+            // Restore default flex if coming back to desktop
+            if (leftSide.style.flex === 'none') {
+                leftSide.style.flex = '1 1 0%';
+                rightSide.style.flex = '1 1 0%';
+            }
+        }
+    });
 
-    // --- EXISTING LOGIC (Consolidated) ---
+    // --- MAIN APP LOGIC ---
     let currentMainTab = 'read';
 
     function switchMainTab(tabId, navEl) {
@@ -270,8 +277,7 @@
 
     function updateContext() {
         const tbl = document.getElementById('tableSelector').value;
-        
-        // Update JSON defaults
+        // Defaults
         document.getElementById('editor-create').value = JSON.stringify({ "data": { "col": "val" } }, null, 2);
         document.getElementById('editor-update').value = JSON.stringify({ "data": { "col": "new" }, "where": { "id": 1 } }, null, 2);
         document.getElementById('editor-delete').value = JSON.stringify({ "where": { "id": 1 } }, null, 2);
@@ -279,7 +285,6 @@
         
         const sqlEd = document.getElementById('editor-sql');
         if(sqlEd.value.includes('FROM')) sqlEd.value = `SELECT * FROM ${tbl} LIMIT 5`;
-        
         generateSnippets();
     }
 
@@ -304,11 +309,9 @@
             } else {
                 try { body = JSON.parse(document.getElementById(`editor-${currentMainTab}`).value); } catch(e){}
             }
-        } else if (cat === 'table_global') {
-            url += '/tables';
-        } else if (cat === 'table_specific') {
-            url += `/tables/${tbl}/info`;
-        } else if (cat === 'table_named') {
+        } else if (cat === 'table_global') { url += '/tables'; } 
+        else if (cat === 'table_specific') { url += `/tables/${tbl}/info`; } 
+        else if (cat === 'table_named') {
             const t = currentMainTab === 'create_table' ? document.getElementById('inp-new-table-name').value : document.getElementById('inp-drop-table-name').value;
             url += `/tables/${t || 'name'}`;
             if(currentMainTab === 'create_table') try { body = JSON.parse(document.getElementById('editor-create_table').value); } catch(e){}
@@ -322,7 +325,7 @@
     function generateSnippets() {
         const { method, url, body } = getRequestConfig();
         const bStr = body ? JSON.stringify(body, null, 2) : null;
-
+        
         // cURL
         let curl = `curl -X ${method} "${url}"`;
         if (bStr) curl += ` \\\n  -H "Content-Type: application/json" \\\n  -d '${JSON.stringify(body)}'`;
@@ -336,11 +339,10 @@
 
         // Python
         let py = `import requests\n\nurl = "${url}"\n`;
-        if (currentMainTab === 'read') {
-             py += `# Pagination Example\nwhile True:\n    res = requests.get(url)\n    if not res.json(): break\n    # logic here...`;
-        } else {
-            if (bStr) { py += `payload = ${bStr}\nres = requests.${method.toLowerCase()}(url, json=payload)\n`; }
-            else { py += `res = requests.${method.toLowerCase()}(url)\n`; }
+        if (currentMainTab === 'read') py += `# Pagination Example\nwhile True:\n    res = requests.get(url)\n    if not res.json(): break\n    # logic here...`;
+        else {
+            if (bStr) py += `payload = ${bStr}\nres = requests.${method.toLowerCase()}(url, json=payload)\n`;
+            else py += `res = requests.${method.toLowerCase()}(url)\n`;
             py += `print(res.json())`;
         }
         document.getElementById('out-python').innerText = py;

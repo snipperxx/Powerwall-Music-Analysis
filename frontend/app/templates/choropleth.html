@@ -3,6 +3,13 @@
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/choropleth.css') }}">
 
+<!-- Orientation Lock Overlay -->
+<div id="landscape-warning">
+    <div class="phone-animation"></div>
+    <h2>please rotate your device</h2>
+    <p>this map requires a horizontal view</p>
+</div>
+
 <section class="vis-fullpage">
     <!-- Session Modal -->
     <div id="session-modal" class="session-modal">
