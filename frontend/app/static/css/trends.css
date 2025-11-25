@@ -1,0 +1,275 @@
+/* Globe Specific Overrides */
+.globe-section {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--black);
+
+    /* --- NEW: Prevent Text Selection --- */
+    -webkit-user-select: none; /* Safari */
+    -moz-user-select: none;    /* Firefox */
+    -ms-user-select: none;     /* IE10+/Edge */
+    user-select: none;         /* Standard */
+}
+
+canvas#globeCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    outline: none;
+}
+
+/* Search Interface */
+.globe-ui {
+    position: absolute;
+    top: 120px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    width: 300px;
+}
+
+.search-input {
+    width: 100%;
+    padding: 1rem 1.5rem;
+    background: rgba(10, 10, 10, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 2rem;
+    color: var(--white);
+    font-family: var(--font-main);
+    font-size: 1rem;
+    backdrop-filter: blur(5px);
+    outline: none;
+    transition: border-color 0.3s;
+
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    -ms-user-select: text;
+    user-select: text; 
+}
+
+.search-input:focus {
+    border-color: var(--accent);
+}
+
+.suggestions-list {
+    position: absolute;
+    top: 110%;
+    left: 0;
+    width: 100%;
+    background: rgba(10, 10, 10, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1rem;
+    overflow: hidden;
+    display: none;
+    max-height: 300px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.suggestion-item {
+    padding: 0.8rem 1.2rem;
+    transition: background 0.2s;
+    font-size: 0.9rem;
+}
+
+.suggestion-item:hover {
+    background: rgba(0, 255, 136, 0.1);
+    color: var(--accent);
+}
+
+/* --- NEW: SIDE PANEL (Bottom Left) --- */
+.side-panel {
+    position: absolute;
+    bottom: 2rem;
+    left: 2rem;
+    width: 250px;
+    max-height: 400px;
+    background: rgba(10, 10, 10, 0.85);
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 4px 30px rgba(0,0,0,0.5);
+    overscroll-behavior: contain;
+}
+
+.side-panel h3 {
+    margin: 0;
+    padding: 1rem;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.side-panel ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+}
+
+.side-panel li {
+    padding: 0.8rem 1rem;
+    font-size: 0.85rem;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background 0.2s;
+}
+
+.side-panel li:hover {
+    background: rgba(255,255,255,0.05);
+    color: var(--accent);
+}
+
+.side-panel li span.count {
+    font-size: 0.7rem;
+    opacity: 0.5;
+    background: #222;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+/* --- UPDATED: TOOLTIP --- */
+.artist-tooltip {
+    position: absolute;
+    opacity: 0;
+    background: rgba(0, 0, 0, 0.9);
+    border: 1px solid var(--accent);
+    padding: 0.8rem;
+    border-radius: 4px;
+    z-index: 200;
+    transform: translate(-50%, -120%);
+    transition: opacity 0.2s;
+    min-width: 320px;
+    box-shadow: 0 0 25px rgba(0, 255, 136, 0.15);
+}
+
+.artist-tooltip h3 {
+    font-size: 1.1rem;
+    color: var(--white);
+    margin: 0 0 0.5rem 0;
+    font-weight: 600;
+}
+
+.tt-detail {
+    font-size: 0.8rem;
+    color: #aaa;
+    margin-bottom: 0.2rem;
+}
+
+.tt-detail span {
+    color: var(--accent);
+}
+
+.tt-hint {
+    margin-top: 0.5rem;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #555;
+    text-align: right;
+}
+
+/* Instruction */
+.globe-instruction {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.8rem;
+    opacity: 0.5;
+    text-align: center;
+}
+
+/* Inside trends.css, add these styles */
+
+.tt-metrics {
+    margin-top: 0.8rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+.metric-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.4rem;
+    font-size: 0.75rem;
+    color: #ccc;
+}
+
+.metric-label {
+    width: 70px; /* Fixed width for alignment */
+}
+
+.progress-bar {
+    flex-grow: 1;
+    height: 6px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-left: 10px;
+    position: relative;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%; /* JS will update this */
+    background: var(--accent); /* Uses your defined green */
+    box-shadow: 0 0 5px var(--accent);
+    transition: width 0.3s ease-out;
+}
+
+/* --- CUSTOM SCROLLBAR (Webkit - Chrome/Edge/Safari) --- */
+::-webkit-scrollbar {
+    width: 6px;              /* Slim width */
+    height: 6px;             /* Slim height for horizontal scrolling */
+}
+
+/* Track (Background) */
+::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.1); 
+    margin: 4px 0;           /* buffer at top/bottom */
+}
+
+/* Handle (The moving part) */
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15); /* Subtle grey */
+    border-radius: 10px;     /* Pill shape */
+    transition: background 0.3s;
+}
+
+/* Handle on Hover */
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.3); /* Lighter grey */
+}
+
+/* Optional: Make the scrollbar accent color when active/clicking */
+::-webkit-scrollbar-thumb:active {
+    background: var(--accent); 
+}
+
+/* --- FIREFOX SUPPORT --- */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+}
+
+/* Update in trends.css */
+.side-panel ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    
+    /* Add this to give space for the scrollbar */
+    padding-right: 2px; 
+}

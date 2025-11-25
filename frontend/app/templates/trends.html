@@ -1,13 +1,64 @@
 {% extends "base.html" %}
 
-{% block title %}trends analysis - iama{% endblock %}
+{% block title %}iama - artist network{% endblock %}
 
 {% block content %}
-<section class="feature-page">
-    <div class="container">
-        <h1>{{ page_title }}</h1>
-        <p>this is the dedicated page for trends analysis. dive deep into the evolution of genres over time, and see how musical features have transformed across the decades.</p>
-        
+<link rel="stylesheet" href="{{ url_for('static', filename='css/trends.css') }}">
+
+<div class="globe-section">
+    <!-- UI Layer: Search -->
+    <div class="globe-ui">
+        <input type="text" id="artistSearch" class="search-input" placeholder="search artist..." autocomplete="off">
+        <div id="suggestions" class="suggestions-list"></div>
     </div>
-</section>
+
+    <!-- UI Layer: Side Panel (New Feature) -->
+    <div id="sidePanel" class="side-panel">
+        <h3 id="panelTitle">Loading...</h3>
+        <ul id="panelList"></ul>
+    </div>
+
+    <!-- Tooltip -->
+    <div id="tooltip" class="artist-tooltip">
+        <h3 id="tt-name"></h3>
+        <div class="tt-detail">Location: <span id="tt-loc"></span></div>
+        
+        <!-- New Metrics Section -->
+        <div class="tt-metrics">
+            <div class="metric-row">
+                <span class="metric-label">Hotness</span>
+                <div class="progress-bar">
+                    <div id="tt-hot-bar" class="progress-fill"></div>
+                </div>
+            </div>
+            <div class="metric-row">
+                <span class="metric-label">Familiarity</span>
+                <div class="progress-bar">
+                    <div id="tt-fam-bar" class="progress-fill"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tt-hint">Click to view network</div>
+    </div>
+
+    <!-- Instructions -->
+    <div class="globe-instruction">
+        drag to rotate • scroll to zoom • click nodes for details
+    </div>
+
+    <!-- Canvas -->
+    <canvas id="globeCanvas"></canvas>
+</div>
+
+<!-- D3 Libraries -->
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="https://unpkg.com/topojson-client@3"></script>
+<script src="https://unpkg.com/versor@0.2.0/dist/versor.min.js"></script>
+
+<!-- Logic -->
+<script src="{{ url_for('static', filename='js/globe.js') }}"></script>
+{% endblock %}
+
+{% block footer %}
 {% endblock %}

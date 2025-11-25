@@ -1,6 +1,9 @@
 import json
 import traceback
+
 from flask import Blueprint, jsonify, request, current_app
+from rapidfuzz import process, fuzz
+
 from app.database import execute_remote_query
 from app.utils import get_genre_metadata, parse_list_string
 from app.routes.auth import login_required
@@ -10,6 +13,8 @@ from app.routes.auth import login_required
 bp = Blueprint('api', __name__, url_prefix='/api')
 
 
+
+ARTIST_CACHE = []
 
 def format_db_response(response_data):
     """Converts remote DB response {'rows': [], 'columns': []} to List[Dict]."""
@@ -156,6 +161,113 @@ def api_choropleth_data():
     except Exception as e:
         current_app.logger.error(f"Choropleth API Error: {str(e)}")
         return jsonify({'error': str(e), 'data': [], 'colors': {}}), 500
+    
+def load_artist_cache():
+    global ARTIST_CACHE
+    if not ARTIST_CACHE:
+        print("Loading Artist Cache...")
+        sql = "SELECT artist_name, artist_id FROM artist_names"
+        res = execute_remote_query(sql)
+        if res and 'rows' in res:
+            ARTIST_CACHE = res['rows'] # List of [name, id]
+
+@bp.route('/search-artist', methods=['GET'])
+def search_artist():
+    query = request.args.get('q', '').lower()
+    if len(query) < 2:
+        return jsonify([])
+    
+    load_artist_cache() # Ensure cache is loaded
+    
+    # Extract names for RapidFuzz
+    choices = [x[0] for x in ARTIST_CACHE]
+    
+    # Get top 10 matches
+    results = process.extract(query, choices, limit=10, scorer=fuzz.WRatio)
+    
+    response = []
+    for match in results:
+        name, score, index = match
+        if score > 50: # Threshold
+            response.append({
+                'name': ARTIST_CACHE[index][0],
+                'id': ARTIST_CACHE[index][1]
+            })
+            
+    return jsonify(response)
+
+@bp.route('/artist-network/<artist_id>', methods=['GET'])
+def get_artist_network(artist_id):
+    # 1. Main Artist (Added metrics to SELECT)
+    sql_main = f"""
+    SELECT artist_id, artist_name, artist_latitude, artist_longitude, artist_location, 
+           artist_familiarity, artist_hotttnesss
+    FROM artists WHERE artist_id = '{artist_id}'
+    """
+    res_main = execute_remote_query(sql_main)
+    formatted_main = format_db_response(res_main)
+    
+    if not formatted_main or formatted_main[0]['artist_latitude'] is None:
+        return jsonify({"error": "Artist not found or no location"}), 404
+        
+    main_node = formatted_main[0]
+    
+    # 2. Similar Artists IDs
+    sql_sim = f"SELECT similar_id FROM similar_artist WHERE artist_id = '{artist_id}'"
+    res_sim = execute_remote_query(sql_sim)
+    sim_rows = format_db_response(res_sim)
+    
+    if not sim_rows:
+        return jsonify({"center": main_node, "nodes": [main_node], "edges": []})
+
+    sim_ids = [f"'{r['similar_id']}'" for r in sim_rows]
+    sim_ids_str = ",".join(sim_ids)
+    
+    # 3. Get Details for Similar Artists (Added metrics to SELECT)
+    sql_nodes = f"""
+    SELECT artist_id, artist_name, artist_latitude, artist_longitude, artist_location,
+           artist_familiarity, artist_hotttnesss
+    FROM artists 
+    WHERE artist_id IN ({sim_ids_str}) 
+    AND artist_latitude IS NOT NULL
+    """
+    res_nodes = execute_remote_query(sql_nodes)
+    nodes = format_db_response(res_nodes)
+    
+    all_nodes = [main_node] + nodes
+    
+    edges = []
+    for node in nodes:
+        if node['artist_id'] != main_node['artist_id']:
+            edges.append({
+                "source": main_node['artist_id'],
+                "target": node['artist_id']
+            })
+        
+    return jsonify({
+        "center": main_node,
+        "nodes": all_nodes,
+        "edges": edges
+    })
+
+@bp.route('/top-connected-artists', methods=['GET'])
+def get_top_connected_artists():
+    try:
+        # Counts how many 'similar' entries exist for each artist
+        # Joins with artists table to get the name
+        sql = """
+        SELECT a.artist_name, a.artist_id, COUNT(s.similar_id) as connection_count
+        FROM artists a
+        JOIN similar_artist s ON a.artist_id = s.artist_id
+        GROUP BY a.artist_name, a.artist_id
+        ORDER BY connection_count DESC
+        LIMIT 10
+        """
+        res = execute_remote_query(sql)
+        data = format_db_response(res)
+        return jsonify(data)
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
 
 # --- ADMIN SQL EXECUTE (PROTECTED) ---
 
