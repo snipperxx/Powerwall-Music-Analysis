@@ -950,8 +950,12 @@
     100% { transform: rotate(90deg); opacity: 0; }
 }
 
-@media only screen and (max-width: 1024) and (orientation: portrait) {
-    #landscape-warning { display: flex; }
+@media only screen and (max-width: 1024px) and (orientation: portrait) {
+    #landscape-warning { 
+        display: flex !important;
+        background-color: #000;
+        background-color: var(--black); 
+    }
     .vis-fullpage { visibility: hidden; }
     body>header { display: none; }
 }
@@ -1058,6 +1062,14 @@
     }
 
     .zoom-controls { display: none; }
+
+    .option-btn {
+        padding: 0.4rem 0.6rem;
+    }
+
+    #date-slider {
+        min-width: 50px;
+    }
     
     /* 6. Sidebar (Stats + Legend) Mobile Slim */
     #vis-sidebar-left {
