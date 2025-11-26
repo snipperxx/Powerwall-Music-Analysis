@@ -14,31 +14,36 @@
     <!-- Session Modal -->
     <div id="session-modal" class="session-modal">
         <div class="session-modal-content">
-            <h2>join live session</h2>
-            <p class="modal-subtitle">collaborate in real-time with up to 10 people</p>
-
-            <div class="session-input-group">
-                <label>your username</label>
-                <input type="text" id="username-input" maxlength="30" placeholder="enter username...">
+            <!-- 1. Wrap Title and Subtitle in a Header Group -->
+            <div class="modal-header-group">
+                <h2>join live session</h2>
+                <p class="modal-subtitle">collaborate in real-time with up to 10 people</p>
             </div>
 
-            <div class="session-tabs">
-                <button class="session-tab active" data-tab="create">create session</button>
-                <button class="session-tab" data-tab="join">join session</button>
-            </div>
+            <!-- 2. Wrap the Inputs and Buttons in a Form Group -->
+            <div class="modal-form-group">
+                <div class="session-input-group">
+                    <label>your username</label>
+                    <input type="text" id="username-input" maxlength="30" placeholder="enter username...">
+                </div>
 
-            <div class="session-tab-content" id="create-tab">
-                <p class="tab-description">start a new collaborative session</p>
-                <button class="session-btn primary" id="create-session-btn">create session</button>
-            </div>
+                <div class="session-tabs">
+                    <button class="session-tab active" data-tab="create">create</button> <!-- Shortened text -->
+                    <button class="session-tab" data-tab="join">join</button> <!-- Shortened text -->
+                </div>
 
-            <div class="session-tab-content hidden" id="join-tab">
-                <p class="tab-description">enter 6-digit session code</p>
-                <input type="text" id="session-code-input" maxlength="6" placeholder="000000">
-                <button class="session-btn primary" id="join-session-btn">join session</button>
-            </div>
+                <div class="session-tab-content" id="create-tab">
+                    <!-- Removed description paragraph to save space on mobile -->
+                    <button class="session-btn primary" id="create-session-btn">create session</button>
+                </div>
 
-            <div id="session-error" class="session-error hidden"></div>
+                <div class="session-tab-content hidden" id="join-tab">
+                    <input type="text" id="session-code-input" maxlength="6" placeholder="000000">
+                    <button class="session-btn primary" id="join-session-btn">join session</button>
+                </div>
+
+                <div id="session-error" class="session-error hidden"></div>
+            </div>
         </div>
     </div>
 
@@ -57,7 +62,14 @@
                             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
                         </svg>
                     </button>
-                    <button id="leave-session-btn" class="leave-session-btn">leave session</button>
+                    <button id="leave-session-btn" class="leave-session-btn">
+                        <span>leave session</span>
+                        <svg class="leave-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" style="display:none">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
                 </div>
             </div>
             <!-- Controls Overlay -->
@@ -158,26 +170,33 @@
                 <div class="loader-spinner"></div>
                 <div>loading map and data...</div>
             </div>
-            <div id="tooltip"></div>
-            <div id="legend"></div>
 
             <!-- Multi-cursor container -->
             <div id="multi-cursors"></div>
+            <div id="tooltip"></div>
 
-            <!-- Stats Bar -->
-            <div class="stats-bar" id="stats-bar" style="display: none;">
-                <div class="stat-item">
-                    <div class="stat-label">countries</div>
-                    <div class="stat-value" id="stat-countries">-</div>
+            <!-- NEW: Unified Left Sidebar Container -->
+            <div id="vis-sidebar-left">
+
+                <!-- 1. Stats Section (Top of Sidebar) -->
+                <div class="stats-bar" id="stats-bar">
+                    <div class="stat-item">
+                        <div class="stat-label">countries</div>
+                        <div class="stat-value" id="stat-countries">-</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">streams</div>
+                        <div class="stat-value" id="stat-streams">-</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">top genre</div>
+                        <div class="stat-value" id="stat-genre">-</div>
+                    </div>
                 </div>
-                <div class="stat-item">
-                    <div class="stat-label">streams</div>
-                    <div class="stat-value" id="stat-streams">-</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-label">top genre</div>
-                    <div class="stat-value" id="stat-genre">-</div>
-                </div>
+
+                <!-- 2. Legend Section (Bottom of Sidebar) -->
+                <div id="legend"></div>
+
             </div>
             <div class="map-footer">
                 apwvr / seminar 2025(26) / group 2 • © 2025 iama - interactive atlas of music analytics

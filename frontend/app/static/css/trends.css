@@ -1,16 +1,27 @@
-/* Globe Specific Overrides */
+/* =========================================
+   VARIABLES & BASE
+   ========================================= */
+:root {
+    --black: #050505;
+    --dark-grey: #0a0a0a;
+    --white: #ffffff;
+    --accent: #00ff88; /* Neon Green */
+}
+
+/* Globe Specific Container */
 .globe-section {
     position: relative;
     width: 100%;
     height: 100vh;
     overflow: hidden;
     background: var(--black);
+    font-family: var(--font-main);
 
-    /* --- NEW: Prevent Text Selection --- */
-    -webkit-user-select: none; /* Safari */
-    -moz-user-select: none;    /* Firefox */
-    -ms-user-select: none;     /* IE10+/Edge */
-    user-select: none;         /* Standard */
+    /* Prevent Text Selection during drag */
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
 }
 
 canvas#globeCanvas {
@@ -18,10 +29,13 @@ canvas#globeCanvas {
     width: 100%;
     height: 100%;
     outline: none;
+    /* Important for custom touch handling in JS */
     touch-action: none; 
 }
 
-/* Search Interface */
+/* =========================================
+   SEARCH INTERFACE
+   ========================================= */
 .globe-ui {
     position: absolute;
     top: 120px;
@@ -43,15 +57,15 @@ canvas#globeCanvas {
     backdrop-filter: blur(5px);
     outline: none;
     transition: border-color 0.3s;
-
+    
+    /* Allow text selection inside input */
     -webkit-user-select: text;
-    -moz-user-select: text;
-    -ms-user-select: text;
     user-select: text; 
 }
 
 .search-input:focus {
     border-color: var(--accent);
+    background: rgba(0, 0, 0, 0.9);
 }
 
 .suggestions-list {
@@ -73,6 +87,8 @@ canvas#globeCanvas {
     padding: 0.8rem 1.2rem;
     transition: background 0.2s;
     font-size: 0.9rem;
+    cursor: pointer;
+    color: #ddd;
 }
 
 .suggestion-item:hover {
@@ -80,7 +96,9 @@ canvas#globeCanvas {
     color: var(--accent);
 }
 
-/* --- NEW: SIDE PANEL (Bottom Left) --- */
+/* =========================================
+   SIDE PANEL (Desktop Default)
+   ========================================= */
 .side-panel {
     position: absolute;
     bottom: 2rem;
@@ -96,6 +114,7 @@ canvas#globeCanvas {
     flex-direction: column;
     box-shadow: 0 4px 30px rgba(0,0,0,0.5);
     overscroll-behavior: contain;
+    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .side-panel h3 {
@@ -106,12 +125,14 @@ canvas#globeCanvas {
     letter-spacing: 1px;
     color: var(--accent);
     border-bottom: 1px solid rgba(255,255,255,0.1);
+    cursor: default;
 }
 
 .side-panel ul {
     list-style: none;
     margin: 0;
     padding: 0;
+    padding-right: 2px; /* Space for scrollbar */
     overflow-y: auto;
 }
 
@@ -123,6 +144,8 @@ canvas#globeCanvas {
     justify-content: space-between;
     align-items: center;
     transition: background 0.2s;
+    cursor: pointer;
+    color: #ccc;
 }
 
 .side-panel li:hover {
@@ -138,7 +161,53 @@ canvas#globeCanvas {
     border-radius: 4px;
 }
 
-/* --- UPDATED: TOOLTIP --- */
+/* =========================================
+   ZOOM CONTROLS (New)
+   ========================================= */
+.zoom-controls {
+    position: absolute;
+    bottom: 2rem;
+    right: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 100;
+}
+
+.zoom-btn {
+    width: 40px;
+    height: 40px;
+    background: rgba(10, 10, 10, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: var(--white);
+    font-size: 1.5rem;
+    border-radius: 8px;
+    cursor: pointer;
+    backdrop-filter: blur(5px);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 4px; /* Visual center alignment */
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.zoom-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.zoom-btn:active {
+    transform: scale(0.95);
+    background: var(--accent);
+    color: var(--black);
+}
+
+/* =========================================
+   TOOLTIP
+   ========================================= */
 .artist-tooltip {
     position: absolute;
     opacity: 0;
@@ -147,9 +216,10 @@ canvas#globeCanvas {
     padding: 0.8rem;
     border-radius: 4px;
     z-index: 200;
+    pointer-events: none; /* Let clicks pass through to canvas if needed */
     transform: translate(-50%, -120%);
     transition: opacity 0.2s;
-    min-width: 320px;
+    min-width: 280px;
     box-shadow: 0 0 25px rgba(0, 255, 136, 0.15);
 }
 
@@ -170,28 +240,6 @@ canvas#globeCanvas {
     color: var(--accent);
 }
 
-.tt-hint {
-    margin-top: 0.5rem;
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: #555;
-    text-align: right;
-}
-
-/* Instruction */
-.globe-instruction {
-    position: absolute;
-    bottom: 2rem;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 0.8rem;
-    opacity: 0.5;
-    text-align: center;
-}
-
-/* Inside trends.css, add these styles */
-
 .tt-metrics {
     margin-top: 0.8rem;
     padding-top: 0.5rem;
@@ -208,7 +256,7 @@ canvas#globeCanvas {
 }
 
 .metric-label {
-    width: 70px; /* Fixed width for alignment */
+    width: 70px;
 }
 
 .progress-bar {
@@ -218,154 +266,142 @@ canvas#globeCanvas {
     border-radius: 3px;
     overflow: hidden;
     margin-left: 10px;
-    position: relative;
 }
 
 .progress-fill {
     height: 100%;
-    width: 0%; /* JS will update this */
-    background: var(--accent); /* Uses your defined green */
+    width: 0%;
+    background: var(--accent);
     box-shadow: 0 0 5px var(--accent);
     transition: width 0.3s ease-out;
 }
 
-/* --- CUSTOM SCROLLBAR (Webkit - Chrome/Edge/Safari) --- */
+.tt-hint {
+    margin-top: 0.5rem;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #555;
+    text-align: right;
+}
+
+/* =========================================
+   INSTRUCTIONS & SCROLLBARS
+   ========================================= */
+.globe-instruction {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.8rem;
+    color: #fff;
+    opacity: 0.5;
+    text-align: center;
+    pointer-events: none;
+}
+
+/* Custom Scrollbar */
 ::-webkit-scrollbar {
-    width: 6px;              /* Slim width */
-    height: 6px;             /* Slim height for horizontal scrolling */
+    width: 6px;
+    height: 6px;
 }
-
-/* Track (Background) */
 ::-webkit-scrollbar-track {
-    background: rgba(0, 0, 0, 0.1); 
-    margin: 4px 0;           /* buffer at top/bottom */
+    background: rgba(0, 0, 0, 0.1);
+    margin: 4px 0;
 }
-
-/* Handle (The moving part) */
 ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.15); /* Subtle grey */
-    border-radius: 10px;     /* Pill shape */
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 10px;
     transition: background 0.3s;
 }
-
-/* Handle on Hover */
 ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.3); /* Lighter grey */
-}
-
-/* Optional: Make the scrollbar accent color when active/clicking */
-::-webkit-scrollbar-thumb:active {
-    background: var(--accent); 
-}
-
-/* --- FIREFOX SUPPORT --- */
-* {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
-}
-
-/* Update in trends.css */
-.side-panel ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    overflow-y: auto;
-    
-    /* Add this to give space for the scrollbar */
-    padding-right: 2px; 
+    background: rgba(255, 255, 255, 0.3);
 }
 
 /* =========================================
-   RESPONSIVE OPTIMIZATIONS
-   Add to the bottom of trends.css
+   RESPONSIVE (MOBILE)
    ========================================= */
-
-/* =========================================
-   RESPONSIVE TRENDS UI
-   Append to static/css/trends.css
-   ========================================= */
-
-/* --- ULTRA WIDE (2000px+) --- */
-@media (min-width: 2000px) {
-    /* Larger Search Bar */
-    .globe-ui {
-        width: 500px;
-        top: 150px;
-    }
-    .search-input {
-        padding: 1.2rem 2rem;
-        font-size: 1.2rem;
-    }
-
-    /* Larger Panel */
-    .side-panel {
-        width: 350px;
-        bottom: 4rem; left: 4rem;
-    }
-    .side-panel li { font-size: 1rem; padding: 1rem; }
-    
-    /* Larger Tooltip */
-    .artist-tooltip { min-width: 400px; }
-    .artist-tooltip h3 { font-size: 1.5rem; }
-}
-
-/* --- MOBILE (< 768px) --- */
 @media (max-width: 768px) {
-    /* 1. Search Bar Positioning */
+    /* 1. Search Bar moves up */
     .globe-ui {
         width: 92%;
-        top: 90px; /* Below fixed header */
+        top: 96px; 
     }
     
     .search-input {
-        margin-top: 16px;
-        font-size: 16px; /* Prevents iOS zoom */
-        background: rgba(0,0,0,0.8);
+        margin-top: 10px;
+        font-size: 16px; /* Prevents iOS auto-zoom on focus */
+        background: rgba(0,0,0,0.85);
     }
 
-    /* 2. Side Panel becomes "Bottom Sheet" */
+    /* 2. Side Panel becomes Bottom Sheet */
     .side-panel {
         width: 100%;
         left: 0;
         bottom: 0;
-        max-height: 50vh;
-        border-radius: 20px 20px 0 0;
+        max-height: 60vh;
+        border-radius: 20px 20px 0 0; /* Rounded top corners */
         border: none;
         border-top: 1px solid rgba(255,255,255,0.2);
-        box-shadow: 0 -10px 30px rgba(0,0,0,0.8);
+        box-shadow: 0 -10px 40px rgba(0,0,0,0.9);
+        z-index: 150;
         
-        /* Collapsed state */
+        /* Collapsed State: Only show header */
         transform: translateY(calc(100% - 55px));
-        transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+        cursor: pointer;
     }
 
-    /* Expanded state (toggled via JS) */
+    /* Expanded State (toggled via JS) */
     .side-panel.open {
         transform: translateY(0);
     }
 
-    /* Visual Handle for Bottom Sheet */
+    /* Visual Handle (Arrow/Chevron) */
     .side-panel h3 {
         text-align: center;
-        padding: 1.2rem;
+        padding: 0.5rem;
         position: relative;
     }
-    .side-panel h3::after {
-        content: '';
-        position: absolute;
-        top: 8px; left: 50%;
-        transform: translateX(-50%);
-        width: 40px; height: 4px;
-        background: rgba(255,255,255,0.2);
-        border-radius: 4px;
+    
+    .side-panel h3::before {
+        content: '▲';
+        display: block;
+        text-align: center;
+        font-size: 0.7rem;
+        color: rgba(255,255,255,0.3);
+        margin-bottom: 5px;
+        transition: transform 0.3s;
     }
 
-    /* 3. Tooltip optimizations for touch */
+    /* Flip arrow when open */
+    .side-panel.open h3::before {
+        transform: rotate(180deg);
+    }
+
+    /* 3. Zoom Controls Repositioning */
+    .zoom-controls {
+        bottom: 5rem; /* Move up to clear the collapsed panel */
+        right: 1.5rem;
+    }
+
+    /* 4. Tooltip & Instructions */
     .artist-tooltip {
-        transform: translate(-50%, -100%);
-        margin-top: -20px;
-        pointer-events: none; /* Allows touching canvas underneath */
+        transform: translate(-50%, -130%); /* Move higher on mobile */
+        pointer-events: none;
+        width: 250px;
     }
     
-    .globe-instruction { display: none; }
+    .globe-instruction {
+        display: none; /* Hide instructions on small screens */
+    }
+}
+
+/* =========================================
+   LARGE SCREENS (4K)
+   ========================================= */
+@media (min-width: 2000px) {
+    .globe-ui { width: 500px; top: 150px; }
+    .search-input { padding: 1.2rem 2rem; font-size: 1.2rem; }
+    .side-panel { width: 350px; bottom: 4rem; left: 4rem; }
+    .side-panel li { font-size: 1rem; padding: 1rem; }
 }

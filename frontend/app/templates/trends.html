@@ -13,9 +13,16 @@
     </div>
 
     <!-- UI Layer: Side Panel -->
+    <!-- FIX: Updated onclick function name to match JS -->
     <div id="sidePanel" class="side-panel" onclick="toggleSidePanel()">
         <h3 id="panelTitle">Loading...</h3>
         <ul id="panelList"></ul>
+    </div>
+
+    <!-- NEW: Zoom Controls -->
+    <div class="zoom-controls">
+        <button id="zoomInBtn" class="zoom-btn">+</button>
+        <button id="zoomOutBtn" class="zoom-btn">−</button>
     </div>
 
     <!-- Tooltip -->
@@ -23,7 +30,6 @@
         <h3 id="tt-name"></h3>
         <div class="tt-detail">Location: <span id="tt-loc"></span></div>
         
-        <!-- New Metrics Section -->
         <div class="tt-metrics">
             <div class="metric-row">
                 <span class="metric-label">Hotness</span>
@@ -44,21 +50,16 @@
 
     <!-- Instructions -->
     <div class="globe-instruction">
-        drag to rotate • scroll to zoom • click nodes for details
+        drag to rotate • use buttons to zoom • click nodes for details
     </div>
 
     <!-- Canvas -->
     <canvas id="globeCanvas"></canvas>
 </div>
 
-<!-- D3 Libraries -->
+<!-- Scripts -->
 <script src="https://d3js.org/d3.v7.min.js"></script>
 <script src="https://unpkg.com/topojson-client@3"></script>
 <script src="https://unpkg.com/versor@0.2.0/dist/versor.min.js"></script>
-
-<!-- Logic -->
 <script src="{{ url_for('static', filename='js/globe.js') }}"></script>
-{% endblock %}
-
-{% block footer %}
 {% endblock %}
