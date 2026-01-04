@@ -5,9 +5,279 @@
 {% block content %}
 <section class="feature-page">
     <div class="container">
-        <h1>{{ page_title }}</h1>
-        <p>this is the dedicated page for genre classification. more content will be added here.</p>
-        
+
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/genre-classification.css') }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/tour-styles.css') }}">
+
+        <!-- 加载屏幕 -->
+        <div id="loading-screen">
+            <div class="loader-content">
+                <div class="galaxy-loader">
+                    <div class="orbit orbit-1"></div>
+                    <div class="orbit orbit-2"></div>
+                    <div class="orbit orbit-3"></div>
+                    <div class="core"></div>
+                </div>
+                <h1 class="loader-title">MUSIC UNIVERSE</h1>
+                <p class="loader-status">Initializing stellar coordinates...</p>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="load-progress"></div>
+                </div>
+                <p class="loader-count" id="load-count">0 / 0 songs</p>
+            </div>
+        </div>
+
+        <!-- Three.js 画布 -->
+        <canvas id="universe-canvas"></canvas>
+
+        <!-- 控制面板 (左侧) -->
+        <div id="control-panel">
+            <!-- Logo -->
+            <div class="panel-header">
+                <h1 class="logo">
+                    <span class="logo-icon">✦</span>
+                    MUSIC<br>UNIVERSE
+                </h1>
+                <p class="tagline">Explore a million songs</p>
+            </div>
+
+            <!-- 搜索 -->
+            <div class="control-section">
+                <label class="section-label">
+                    <span class="label-icon">🔍</span> SEARCH
+                </label>
+                <div class="search-container">
+                    <input type="text" id="search-input" placeholder="Search by title..." autocomplete="off">
+                    <div id="search-results" class="search-results hidden"></div>
+                </div>
+            </div>
+
+            <!-- Genre 过滤 -->
+            <div class="control-section">
+                <label class="section-label">
+                    <span class="label-icon">🎵</span> GENRES
+                    <button id="toggle-all-genres" class="btn-small">All</button>
+                </label>
+                <div id="genre-filters" class="genre-grid">
+                    <!-- 动态生成 -->
+                </div>
+            </div>
+
+            <!-- 时间轴 -->
+            <div class="control-section">
+                <label class="section-label">
+                    <span class="label-icon">📅</span> YEAR RANGE
+                    <button id="btn-toggle-unknown-year" class="btn-small active">Unknown</button>
+                </label>
+                <div class="year-slider-container">
+                    <input type="range" id="year-min" min="1900" max="2024" value="1900" class="year-slider">
+                    <input type="range" id="year-max" min="1900" max="2024" value="2024" class="year-slider">
+                    <div class="year-labels">
+                        <span id="year-min-label">1900</span>
+                        <span id="year-max-label">2024</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 离散程度 -->
+            <div class="control-section">
+                <label class="section-label">
+                    <span class="label-icon">💫</span> DISPERSION
+                    <span id="dispersion-value" class="value-display">5.0x</span>
+                </label>
+                <input type="range" id="dispersion-slider" min="0.2" max="10" step="0.1" value="5" class="slider">
+            </div>
+
+            <!-- 粒子大小 -->
+            <div class="control-section">
+                <label class="section-label">
+                    <span class="label-icon">⭐</span> STAR SIZE
+                    <span id="size-value" class="value-display">1.0x</span>
+                </label>
+                <input type="range" id="size-slider" min="0.5" max="3" step="0.1" value="1" class="slider">
+            </div>
+
+            <!-- 亮度控制 -->
+            <div class="control-section">
+                <label class="section-label">
+                    <span class="label-icon">☀️</span> BRIGHTNESS
+                    <span id="brightness-value" class="value-display">0.6x</span>
+                </label>
+                <input type="range" id="brightness-slider" min="0.1" max="1.5" step="0.05" value="0.6" class="slider">
+            </div>
+
+            <!-- Bloom 强度 -->
+            <div class="control-section">
+                <label class="section-label">
+                    <span class="label-icon">💫</span> GLOW INTENSITY
+                    <span id="bloom-value" class="value-display">0.8x</span>
+                </label>
+                <input type="range" id="bloom-slider" min="0" max="2" step="0.1" value="0.8" class="slider">
+            </div>
+
+            <!-- 质心轨迹控制 -->
+            <div class="control-section trajectory-section">
+                <label class="section-label">
+                    <span class="label-icon">🌠</span> GENRE EVOLUTION
+                    <button id="btn-toggle-trails" class="btn-small active">Hide</button>
+                </label>
+
+                <div class="timeline-control">
+                    <button id="btn-play-timeline" class="play-timeline-btn">▶</button>
+                    <div class="timeline-wrapper">
+                        <input type="range" id="timeline-slider" min="1960" max="2010" value="1960"
+                            class="timeline-slider">
+                        <div class="timeline-year" id="timeline-year">1960</div>
+                    </div>
+                </div>
+
+                <div class="speed-control">
+                    <span>Speed:</span>
+                    <button class="speed-btn" data-speed="0.5">0.5x</button>
+                    <button class="speed-btn active" data-speed="1">1x</button>
+                    <button class="speed-btn" data-speed="2">2x</button>
+                </div>
+            </div>
+
+            <!-- 控制按钮 -->
+            <div class="control-section buttons-section">
+                <button id="btn-reset-camera" class="control-btn">
+                    <span class="btn-icon">🏠</span> Reset View
+                </button>
+                <button id="btn-toggle-rotation" class="control-btn">
+                    <span class="btn-icon">🌀</span> Auto Rotate
+                </button>
+                <button id="btn-toggle-bloom" class="control-btn">
+                    <span class="btn-icon">✨</span> Bloom Effect
+                </button>
+            </div>
+
+            <!-- 统计信息 -->
+            <div class="stats-footer">
+                <div class="stat-item">
+                    <span class="stat-value" id="stat-total">0</span>
+                    <span class="stat-label">Songs</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="stat-visible">0</span>
+                    <span class="stat-label">Visible</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="stat-fps">60</span>
+                    <span class="stat-label">FPS</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tour 面板 (右侧) -->
+        <div id="tour-panel">
+            <div class="panel-header">
+                <h1 class="logo">
+                    <span class="logo-icon">🎬</span>
+                    GUIDED<br>TOUR
+                </h1>
+                <p class="tagline">Explore the music evolution</p>
+            </div>
+
+            <div class="tour-content">
+                <div class="tour-controls">
+                    <button id="btn-start-tour" class="tour-btn tour-btn-start">
+                        ▶ START
+                    </button>
+                    <button id="btn-stop-tour" class="tour-btn tour-btn-stop hidden">
+                        ■ END
+                    </button>
+                </div>
+
+                <div id="tour-chapter-container" class="tour-chapter-container">
+                    <!-- 章节卡片由 JS 动态生成 -->
+                </div>
+
+                <div id="tour-now-playing" class="tour-now-playing hidden">
+                    <div class="tour-progress">
+                        <div class="tour-progress-bar" id="tour-progress-bar"></div>
+                    </div>
+                    <div class="tour-chapter-info">
+                        <h3 id="tour-current-title">章节标题</h3>
+                        <p id="tour-current-desc">章节描述...</p>
+                    </div>
+                    <div class="tour-nav-buttons">
+                        <button id="btn-tour-prev" class="tour-nav-btn">◀ 上一章</button>
+                        <button id="btn-tour-pause" class="tour-nav-btn">⏸ 暂停</button>
+                        <button id="btn-tour-next" class="tour-nav-btn">下一章 ▶</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 面板切换按钮 (独立于面板) -->
+        <button id="btn-toggle-left-panel" class="panel-toggle-btn left-toggle">◀</button>
+        <button id="btn-toggle-right-panel" class="panel-toggle-btn right-toggle">▶</button>
+
+        <!-- 歌曲信息卡片 -->
+        <div id="song-card" class="hidden">
+            <button id="close-card" class="close-btn">×</button>
+            <div class="song-card-content">
+                <div class="song-genre-badge" id="card-genre">Genre</div>
+                <h2 class="song-title" id="card-title">Song Title</h2>
+                <p class="song-year" id="card-year">Year: 2024</p>
+                <p class="song-id" id="card-id">ID: XXXXXX</p>
+
+                <!-- 音频播放器 -->
+                <div class="audio-player">
+                    <button id="play-btn" class="play-button">
+                        <span class="play-icon">▶</span>
+                    </button>
+                    <div class="audio-visualizer" id="audio-visualizer">
+                        <!-- 频谱条 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 音频元素 -->
+        <audio id="audio-element" crossorigin="anonymous"></audio>
+
+        <!-- 操作提示 -->
+        <div id="hints">
+            <span>🖱️ Drag to rotate</span>
+            <span>⚙️ Scroll to zoom</span>
+            <span>👆 Click star for details</span>
+        </div>
+
+        <!-- 版本信息 -->
+        <div id="version">Music Universe v1.0</div>
+
+        <!-- Three.js & 依赖 -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+        <script
+            src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+
+        <!-- GSAP 用于平滑动画 -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+        <script src="{{ url_for('static', filename='js/genre-classification/audio.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/genre-classification/config.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/genre-classification/controls.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/genre-classification/search.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/genre-classification/tour-config.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/genre-classification/tour.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/genre-classification/ui.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/genre-classification/universe.js') }}"></script>
+
+        <script src="{{ url_for('static', filename='js/genre-classification/main.js') }}"></script>
     </div>
 </section>
+{% endblock %}
+
+{% block footer %}{% endblock %}
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/cursor.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 {% endblock %}

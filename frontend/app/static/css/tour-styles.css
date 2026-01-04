@@ -1,0 +1,297 @@
+/* ========================================
+   Tour & Panel Styles - Site Theme Integration
+   ======================================== */
+
+/* ========== Left Control Panel Transition ========== */
+#control-panel {
+    /* Uses variables from genre-classification.css */
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#control-panel.collapsed {
+    transform: translateX(-340px);
+}
+
+/* ========== Right Tour Panel ========== */
+#tour-panel {
+    position: fixed;
+    top: 100px;
+    right: 20px;
+    width: 420px;
+    max-height: calc(100vh - 120px);
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--border-radius);
+    backdrop-filter: blur(10px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    z-index: 100;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#tour-panel.collapsed {
+    transform: translateX(440px);
+}
+
+/* Scrollbars */
+#control-panel::-webkit-scrollbar,
+#tour-panel::-webkit-scrollbar {
+    width: 4px;
+}
+
+#control-panel::-webkit-scrollbar-track,
+#tour-panel::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+#control-panel::-webkit-scrollbar-thumb,
+#tour-panel::-webkit-scrollbar-thumb {
+    background: var(--gray);
+    border-radius: 2px;
+}
+
+/* ========== Panel Toggle Buttons ========== */
+.panel-toggle-btn {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 24px;
+    height: 60px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    color: var(--text-secondary);
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 101;
+    transition: all 0.3s ease, left 0.5s cubic-bezier(0.16, 1, 0.3, 1), right 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.panel-toggle-btn:hover {
+    background: var(--accent-dim);
+    color: var(--accent);
+    border-color: var(--accent);
+}
+
+/* Left Toggle */
+.left-toggle {
+    left: 340px;
+    border-radius: 0 4px 4px 0;
+    border-left: none;
+}
+
+.left-toggle.panel-collapsed {
+    left: 0;
+}
+
+/* Right Toggle */
+.right-toggle {
+    right: 440px;
+    border-radius: 4px 0 0 4px;
+    border-right: none;
+}
+
+.right-toggle.panel-collapsed {
+    right: 0;
+}
+
+/* ========== Tour Content ========== */
+.tour-content {
+    padding: 0 24px 24px;
+}
+
+/* Tour Controls */
+.tour-controls {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.tour-btn {
+    flex: 1;
+    padding: 12px 20px;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    font-family: var(--font-main);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: lowercase;
+}
+
+.tour-btn-start {
+    background: var(--accent-dim);
+    color: var(--accent);
+    border-color: var(--accent);
+}
+
+.tour-btn-start:hover {
+    background: var(--accent);
+    color: var(--void-black);
+    box-shadow: 0 0 15px var(--accent-dim);
+}
+
+.tour-btn-stop {
+    background: transparent;
+    color: #ff6b6b;
+    border: 1px solid rgba(255, 107, 107, 0.3);
+}
+
+.tour-btn-stop:hover {
+    background: rgba(255, 107, 107, 0.1);
+    border-color: #ff6b6b;
+}
+
+/* Chapter Container */
+.tour-chapter-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* ========== Chapter Card ========== */
+.tour-chapter-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--panel-border);
+    border-radius: 2px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.tour-chapter-card:hover {
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.tour-chapter-card.active {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+}
+
+/* Header */
+.chapter-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    cursor: pointer;
+}
+
+.chapter-number {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid var(--panel-border);
+    border-radius: 50%;
+    font-family: var(--font-main);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+}
+
+.tour-chapter-card.active .chapter-number {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--void-black);
+}
+
+/* Title Styles */
+.chapter-title {
+    flex: 1;
+    font-family: var(--font-main);
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    line-height: 1.3;
+    text-transform: lowercase;
+}
+
+.tour-chapter-card.active .chapter-title {
+    color: var(--accent);
+}
+
+.chapter-expand-icon {
+    font-size: 10px;
+    color: var(--text-muted);
+    transition: transform 0.3s ease;
+    flex-shrink: 0;
+}
+
+.tour-chapter-card.expanded .chapter-expand-icon {
+    transform: rotate(180deg);
+}
+
+/* Details */
+.chapter-details {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tour-chapter-card.expanded .chapter-details {
+    max-height: 600px;
+}
+
+.chapter-details-inner {
+    padding: 0 18px 18px 60px; /* Aligned with title */
+}
+
+/* Description Text */
+.chapter-description {
+    font-family: var(--font-main);
+    font-size: 0.9rem;
+    font-weight: 300;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    white-space: pre-line;
+    margin-bottom: 16px;
+}
+
+/* Meta Tags */
+.chapter-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.chapter-tag {
+    font-size: 0.7rem;
+    font-family: var(--font-main);
+    color: var(--text-secondary);
+    padding: 4px 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--panel-border);
+    border-radius: 20px;
+}
+
+/* Play Button */
+.chapter-play-btn {
+    width: 100%;
+    padding: 10px;
+    background: transparent;
+    border: 1px solid var(--accent);
+    border-radius: 2px;
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 500;
+    font-family: var(--font-main);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: lowercase;
+}
+
+.chapter-play-btn:hover {
+    background: var(--accent);
+    color: var(--void-black);
+}
+
+.tour-now-playing, .hidden {
+    display: none !important;
+}

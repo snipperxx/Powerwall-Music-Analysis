@@ -1,13 +1,14 @@
 import json
 import traceback
 
-from flask import Blueprint, jsonify, request, current_app
+from flask import Blueprint, jsonify, request, current_app, send_from_directory
 from rapidfuzz import process, fuzz
 
 from app.database import execute_remote_query
 from app.utils import get_genre_metadata, parse_list_string
 from app.routes.auth import login_required
 
+from app.config import Config
 
 
 bp = Blueprint('api', __name__, url_prefix='/api')
@@ -403,3 +404,58 @@ def execute_raw_sql():
         formatted = format_db_response(execute_remote_query(sql))
         return jsonify({"results": formatted, "count": len(formatted)})
     except Exception as e: return jsonify({"error": str(e)}), 400
+
+# ---
+
+@bp.route('/songs')
+def get_songs():
+    """获取所有歌曲数据"""
+    # Using absolute path to ensure Flask finds it
+    return send_from_directory(Config.DATA_DIR, "songs.json")
+
+@bp.route('/genres')
+def get_genres():
+    """获取所有 genre 及其颜色"""
+    genres_path = Config.DATA_DIR / "genres.json"
+    
+    if not genres_path.exists():
+        return jsonify({
+            'Rock': '#E07A5F', 'Electronic': '#00D4FF', 'Pop': '#FF6B9D',
+            'Hip-Hop': '#9B5DE5', 'Jazz': '#6A0572', 'Classical': '#F4D35E',
+            'R&B': '#FF8C42', 'Country': '#8CB369', 'Metal': '#4A5568',
+            'Folk': '#C9ADA7', 'Reggae': '#57CC99', 'Blues': '#577590',
+            'Latin': '#F94144', 'Punk': '#CAFFBF', 'Soul': '#FFB703',
+        })
+    return send_from_directory(Config.DATA_DIR, "genres.json")
+
+@bp.route('/centroids')
+def get_centroids():
+    """获取质心轨迹数据"""
+    return send_from_directory(Config.DATA_DIR, "centroids.json")
+
+@bp.route('/stats')
+def get_stats():
+    """获取统计信息"""
+    songs_path = Config.DATA_DIR / "songs.json"
+    if not songs_path.exists():
+        return jsonify({"total_songs": 0, "genre_counts": {}, "year_range": [0, 0]})
+
+    with open(songs_path, 'r', encoding='utf-8') as f:
+        songs = json.load(f)
+
+    genre_counts = {}
+    year_range = [9999, 0]
+
+    for song in songs:
+        g = song.get('predicted_genre', 'Unknown')
+        genre_counts[g] = genre_counts.get(g, 0) + 1
+        year = song.get('year', 0)
+        if year > 0:
+            year_range[0] = min(year_range[0], year)
+            year_range[1] = max(year_range[1], year)
+
+    return jsonify({
+        'total_songs': len(songs),
+        'genre_counts': genre_counts,
+        'year_range': year_range if year_range[0] < 9999 else [0, 0]
+    })

@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 from datetime import timedelta
 
 
@@ -12,3 +13,10 @@ class Config:
     ADMIN_PASS = os.environ.get('ADMIN_PASS')
     PORT = int(os.environ.get('PORT', 5000))
     PERMANENT_SESSION_LIFETIME = timedelta(days=1)
+    BASE_DIR = Path(__file__).parent
+    DATA_DIR = BASE_DIR / "static" / "data"
+    FRONTEND_DIR = "frontend"
+
+print("CONFIG BASE_DIR: ", Config.BASE_DIR)
+print("CONFIG DATA_DIR: ", Config.DATA_DIR)
+print("CONFIG FRONTEND_DIR: ", Config.FRONTEND_DIR)

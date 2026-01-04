@@ -1,4 +1,5 @@
-from flask import Blueprint, render_template
+from flask import Blueprint, render_template, send_from_directory
+from app.config import Config
 
 
 bp = Blueprint('main', __name__)
@@ -24,3 +25,19 @@ def feature(feature_name):
         return render_template(template_file, page_title=feature_name.replace('-', ' '))
     else:
         return "page not found", 404
+    
+@bp.route('/css/<path:filename>')
+def serve_css(filename):
+    return send_from_directory(Config.FRONTEND_DIR / "css", filename)
+
+@bp.route('/js/<path:filename>')
+def serve_js(filename):
+    return send_from_directory(Config.FRONTEND_DIR / "js", filename)
+
+@bp.route('/assets/<path:filename>')
+def serve_assets(filename):
+    return send_from_directory(Config.FRONTEND_DIR / "assets", filename)
+
+@bp.route('/favicon.ico')
+def favicon():
+    return send_from_directory(Config.FRONTEND_DIR / "assets", "favicon.ico")
