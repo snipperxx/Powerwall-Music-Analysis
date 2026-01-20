@@ -8,3 +8,4 @@ gevent-websocket
 Werkzeug
 requests
 rapidfuzz
+scipy

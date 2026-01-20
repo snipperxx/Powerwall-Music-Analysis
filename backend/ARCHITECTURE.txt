@@ -1,0 +1,143 @@
+"""
+Backend Architecture Diagram
+=============================
+
+BEFORE: Local DuckDB Architecture
+----------------------------------
+┌──────────────────────────────────────────────────────┐
+│                   Backend Container                   │
+│                                                       │
+│  ┌────────────┐    ┌────────────┐   ┌────────────┐  │
+│  │   Flask    │───▶│  music.py  │──▶│  DuckDB    │  │
+│  │   Routes   │    │  CRUD      │   │  Connector │  │
+│  └────────────┘    └────────────┘   └──────┬─────┘  │
+│                                             │         │
+│  ┌────────────┐    ┌────────────┐          │         │
+│  │   API      │───▶│ compare.py │──────────┘         │
+│  │ Endpoints  │    │  Service   │                    │
+│  └────────────┘    └────────────┘                    │
+│                                         ▲             │
+└─────────────────────────────────────────┼─────────────┘
+                                          │
+                                          │ File I/O
+                                          ▼
+                               ┌─────────────────┐
+                               │  /database/     │
+                               │  mydb.duckdb    │
+                               │  (Volume Mount) │
+                               └─────────────────┘
+
+AFTER: Remote HTTP API Architecture
+------------------------------------
+┌────────────────────────────────────────────────────────────┐
+│                    Backend Container                       │
+│                                                            │
+│  ┌────────────┐    ┌────────────┐   ┌──────────────────┐ │
+│  │   Flask    │───▶│  music.py  │──▶│   db_client.py   │ │
+│  │   Routes   │    │  CRUD      │   │  (HTTP Client)   │ │
+│  └────────────┘    └────────────┘   └────────┬─────────┘ │
+│                                               │           │
+│  ┌────────────┐    ┌────────────┐            │           │
+│  │   API      │───▶│ compare.py │────────────┘           │
+│  │ Endpoints  │    │  Service   │                        │
+│  └────────────┘    └────────────┘                        │
+│                                                           │
+└─────────────────────────────────────────┬─────────────────┘
+                                          │
+                                          │ HTTPS POST
+                                          │ + Basic Auth
+                                          ▼
+                    ┌─────────────────────────────────────┐
+                    │  Remote DuckDB API Server           │
+                    │  https://db.apwvr2526.dbvis.de      │
+                    │                                     │
+                    │  POST /query                        │
+                    │  Body: {"sql": "SELECT ..."}        │
+                    │  Auth: HTTPBasicAuth(user, pass)    │
+                    │                                     │
+                    │  ┌─────────────────────────┐        │
+                    │  │  DuckDB Database        │        │
+                    │  │  - unique_tracks        │        │
+                    │  │  - train_triplets       │        │
+                    │  │  - segments_timbre      │        │
+                    │  │  - other_analysis_...   │        │
+                    │  └─────────────────────────┘        │
+                    └─────────────────────────────────────┘
+
+Data Flow Example
+-----------------
+
+1. User Request:
+   GET /api/search?mode=song&query=love
+
+2. Backend Processing:
+   Flask Route → music.py::search_songs_paged()
+
+3. Database Query:
+   db_client = get_db_client()
+   sql = "SELECT song_id, title, artist FROM unique_tracks WHERE title ILIKE '%love%'"
+   results = db_client.execute_query(sql)
+
+4. HTTP Request:
+   ┌──────────────────────────────────────────────┐
+   │ POST https://db.apwvr2526.dbvis.de/query    │
+   │ Headers:                                     │
+   │   - Content-Type: application/json          │
+   │   - Accept: application/json                │
+   │ Auth:                                        │
+   │   - Username: group2                        │
+   │   - Password: aeb2Eev1                      │
+   │ Body:                                        │
+   │   {                                          │
+   │     "sql": "SELECT ... WHERE ... ILIKE ..."  │
+   │   }                                          │
+   └──────────────────────────────────────────────┘
+
+5. Response Processing:
+   JSON Response → List of Tuples → API Response
+
+6. Client Response:
+   [
+     {"track_id": "...", "track_name": "...", "artists": "..."},
+     ...
+   ]
+
+Benefits Comparison
+-------------------
+
+LOCAL DUCKDB                    HTTP API
+───────────────────────────────────────────────────────
+✗ Requires volume mount         ✓ No volumes needed
+✗ File synchronization          ✓ Always in sync
+✗ Large container size          ✓ Smaller containers
+✗ Complex backups               ✓ Centralized backup
+✗ Scaling issues                ✓ Easy to scale
+✓ Fast (local access)           ~ Network latency
+✓ No external dependencies      ✗ Requires API availability
+
+Key Components
+--------------
+
+1. app/core/db_client.py
+   - DatabaseClient class
+   - Singleton pattern
+   - HTTP request handling
+   - Response parsing
+   - Error handling
+
+2. app/config.py
+   - DB_URL configuration
+   - DB_USER configuration
+   - DB_PASS configuration
+   - DB_TIMEOUT setting
+
+3. .env file
+   - Credentials storage
+   - Environment-specific config
+   - Security (not in git)
+
+4. All CRUD/Service files
+   - Use get_db_client()
+   - Call execute_query(sql)
+   - Handle results as tuples
+"""

@@ -1,0 +1,372 @@
+/* ========================================
+   Recommendations - Site Theme Integration
+   ======================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&display=swap');
+
+:root {
+    /* Main Theme Colors */
+    --void-black: #050505;
+    --deep-space: #0a0a0a;
+
+    /* Accents */
+    --accent: #00ff88;
+    /* Main Neon Green */
+    --accent-dim: rgba(0, 255, 136, 0.1);
+    --accent2: #ff0088;
+    /* Secondary Pink */
+
+    /* Text */
+    --text-primary: #ffffff;
+    --text-success: #00ff88;
+    --text-secondary: rgba(255, 255, 255, 0.7);
+    --text-muted: rgba(255, 255, 255, 0.3);
+
+    /* UI Components */
+    --panel-bg: rgba(5, 5, 5, 0.95);
+    --panel-border: rgba(255, 255, 255, 0.15);
+
+    /* Fonts */
+    --font-main: 'IBM Plex Mono', monospace;
+
+    /* Dimensions */
+    --border-radius: 4px;
+}
+
+/* ========== Basic Reset ========== */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--void-black);
+    font-family: var(--font-main);
+    color: var(--text-primary);
+    overflow-x: hidden;
+}
+
+.app-container {
+    max-width: 1600px;
+    /* Wider for 3 columns */
+    margin: 0 auto;
+    padding: 100px 2rem 4rem;
+    min-height: 100vh;
+}
+
+.page-header {
+    text-align: center;
+    margin-bottom: 4rem;
+}
+
+.page-title {
+    font-size: 2.5rem;
+    font-weight: 400;
+    margin-bottom: 0.5rem;
+    text-transform: lowercase;
+}
+
+.page-subtitle {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    text-transform: lowercase;
+    letter-spacing: 0.1em;
+}
+
+/* ========== Grid Layout ========== */
+.rec-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    align-items: start;
+}
+
+@media (max-width: 1200px) {
+    .rec-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ========== Panels ========== */
+.panel {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    position: relative;
+    backdrop-filter: blur(10px);
+    height: 100%;
+    min-height: 600px;
+    display: flex;
+    flex-direction: column;
+}
+
+.panel-header {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--panel-border);
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-transform: lowercase;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.panel-body {
+    padding: 1.5rem;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ========== Forms & Inputs ========== */
+.input-group {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.form-select,
+.form-control {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--panel-border);
+    color: var(--text-primary);
+    padding: 0.75rem 1rem;
+    font-family: var(--font-main);
+    font-size: 0.9rem;
+    border-radius: 2px;
+}
+
+.form-select:focus,
+.form-control:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: rgba(0, 255, 136, 0.05);
+}
+
+.form-select {
+    width: 120px;
+    cursor: pointer;
+}
+
+.form-control {
+    flex-grow: 1;
+}
+
+/* ========== Buttons ========== */
+.btn {
+    padding: 0.75rem 1.5rem;
+    border: 1px solid var(--panel-border);
+    background: transparent;
+    color: var(--text-primary);
+    font-family: var(--font-main);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-transform: lowercase;
+    border-radius: 2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.btn:hover {
+    border-color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-primary {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: var(--accent);
+    color: var(--void-black);
+}
+
+.btn-success {
+    background: var(--accent);
+    color: var(--void-black);
+    border: none;
+    font-weight: 600;
+}
+
+.btn-success:hover {
+    background: #00ff99;
+    box-shadow: 0 0 15px var(--accent-dim);
+}
+
+.btn-sm {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+}
+
+.btn-danger {
+    border-color: var(--accent2);
+    color: var(--accent2);
+}
+
+.btn-danger:hover {
+    background: var(--accent2);
+    color: var(--void-black);
+}
+
+.btn-circle {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ========== Lists ========== */
+.scrollable-list {
+    flex-grow: 1;
+    overflow-y: auto;
+    max-height: 500px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 2px;
+    background: rgba(0, 0, 0, 0.2);
+}
+
+/* Scrollbar */
+.scrollable-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.scrollable-list::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.1);
+}
+
+.scrollable-list::-webkit-scrollbar-thumb {
+    background: var(--panel-border);
+}
+
+.list-item {
+    padding: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.2s;
+}
+
+.list-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.list-item-content {
+    overflow: hidden;
+    margin-right: 1rem;
+    flex-grow: 1;
+}
+
+.item-title {
+    font-size: 0.9rem;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 0.2rem;
+    color: var(--text-primary);
+}
+
+.item-subtitle {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.history-item {
+    border-left: 3px solid var(--accent);
+    background: rgba(0, 255, 136, 0.02);
+}
+
+.rec-item {
+    border-left: 3px solid var(--text-success);
+    margin-bottom: 0.5rem;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.index-badge {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-right: 0.5rem;
+    min-width: 20px;
+}
+
+.score-badge {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 2px 6px;
+    font-size: 0.7rem;
+    border-radius: 2px;
+    color: var(--accent);
+    border: 1px solid var(--accent-dim);
+}
+
+.score-badge.hot {
+    color: var(--accent2);
+    border-color: rgba(255, 0, 136, 0.3);
+}
+
+/* ========== External Links ========== */
+.external-links {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.link-btn {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--panel-border);
+    border-radius: 50%;
+    color: var(--text-secondary);
+    font-size: 0.7rem;
+    transition: all 0.2s;
+}
+
+.link-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.link-btn.yt:hover {
+    border-color: #ff0000;
+    color: #ff0000;
+}
+
+/* ========== Empty States ========== */
+.empty-state {
+    padding: 2rem;
+    text-align: center;
+    color: var(--text-muted);
+    font-style: italic;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+}
+
+.pagination-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--panel-border);
+}

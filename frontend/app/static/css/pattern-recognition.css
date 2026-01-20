@@ -1,0 +1,440 @@
+/* ========================================
+   Pattern Recognition - Site Theme Integration
+   ======================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&display=swap');
+
+:root {
+    /* Main Theme Colors derived from style.css */
+    --void-black: #050505;
+    --deep-space: #0a0a0a;
+    --nebula-dark: #12121a;
+
+    /* Accents */
+    --accent: #00ff88;
+    /* Main Neon Green */
+    --accent-dim: rgba(0, 255, 136, 0.1);
+    --accent2: #ff0088;
+    /* Secondary Pink */
+    --accent-blue: #00f2fe;
+
+    /* Text */
+    --text-primary: #ffffff;
+    --text-secondary: rgba(255, 255, 255, 0.7);
+    --text-muted: rgba(255, 255, 255, 0.3);
+
+    /* UI Components */
+    --panel-bg: rgba(5, 5, 5, 0.95);
+    --panel-border: rgba(255, 255, 255, 0.15);
+    --panel-glow: rgba(0, 255, 136, 0.1);
+
+    /* Fonts */
+    --font-main: 'IBM Plex Mono', monospace;
+
+    /* Dimensions */
+    --border-radius: 4px;
+}
+
+/* ========== Basic Reset ========== */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--void-black);
+    font-family: var(--font-main);
+    color: var(--text-primary);
+    overflow-x: hidden;
+}
+
+.app-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 100px 2rem 4rem;
+    /* Top padding for fixed header */
+    min-height: 100vh;
+}
+
+.page-header {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.page-title {
+    font-size: 2.5rem;
+    font-weight: 400;
+    margin-bottom: 0.5rem;
+    text-transform: lowercase;
+}
+
+.page-subtitle {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    text-transform: lowercase;
+    letter-spacing: 0.1em;
+}
+
+/* ========== Grid Layout ========== */
+.main-grid {
+    display: grid;
+    grid-template-columns: 350px 1fr;
+    gap: 2rem;
+    align-items: start;
+}
+
+@media (max-width: 900px) {
+    .main-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ========== Panels ========== */
+.panel {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    position: relative;
+    backdrop-filter: blur(10px);
+}
+
+.panel-header {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--panel-border);
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-transform: lowercase;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.panel-body {
+    padding: 1.5rem;
+}
+
+/* ========== Forms & Inputs ========== */
+.input-group {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.form-select,
+.form-control {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--panel-border);
+    color: var(--text-primary);
+    padding: 0.75rem 1rem;
+    font-family: var(--font-main);
+    font-size: 0.9rem;
+    border-radius: 2px;
+}
+
+.form-select:focus,
+.form-control:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: rgba(0, 255, 136, 0.05);
+}
+
+.form-select {
+    width: 100px;
+    cursor: pointer;
+}
+
+
+
+/* ========== Buttons ========== */
+.btn {
+    padding: 0.75rem 1.5rem;
+    border: 1px solid var(--panel-border);
+    background: transparent;
+    color: var(--text-primary);
+    font-family: var(--font-main);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-transform: lowercase;
+    border-radius: 2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.btn:hover {
+    border-color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.btn-primary {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.btn-primary:hover {
+    background: var(--accent);
+    color: var(--void-black);
+}
+
+.btn-sm {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+}
+
+.btn-danger {
+    border-color: var(--accent2);
+    color: var(--accent2);
+}
+
+.btn-danger:hover {
+    background: var(--accent2);
+    color: var(--void-black);
+}
+
+/* ========== Lists ========== */
+.list-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.list-item {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--panel-border);
+    padding: 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.2s;
+    cursor: pointer;
+}
+
+.list-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: var(--text-muted);
+}
+
+.list-item-content {
+    overflow: hidden;
+    margin-right: 1rem;
+}
+
+.item-title {
+    font-size: 0.9rem;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 0.2rem;
+}
+
+.item-subtitle {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+/* ========== Slot Interface ========== */
+.slots-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.slot-card {
+    border: 1px dashed var(--panel-border);
+    background: rgba(255, 255, 255, 0.02);
+    height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 1rem;
+    border-radius: var(--border-radius);
+    transition: all 0.3s ease;
+}
+
+.slot-card.filled {
+    border-style: solid;
+    border-color: var(--accent);
+    background: rgba(0, 255, 136, 0.05);
+}
+
+.slot-label {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.5rem;
+}
+
+.slot-content-title {
+    font-size: 1rem;
+    color: var(--text-primary);
+    margin-bottom: 0.2rem;
+}
+
+.slot-content-artist {
+    font-size: 0.8rem;
+    color: var(--accent);
+}
+
+.slot-content-id {
+    font-size: 0.6rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+    font-family: monospace;
+}
+
+/* ========== Visualization ========== */
+.track-viz-container {
+    background: var(--deep-space);
+    border-top: 1px solid var(--panel-border);
+    border-bottom: 1px solid var(--panel-border);
+    height: 120px;
+    display: flex;
+    align-items: flex-end;
+    overflow-x: auto;
+    padding: 10px 0;
+    margin-bottom: 1.5rem;
+}
+
+/* Scrollbar for Viz */
+/* Updated Scrollbar (matching trends.css) */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.1);
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.form-control {
+    flex: 1;
+    min-width: 0;
+    /* Prevents overflow in flex containers */
+    width: 100%;
+    /* Fallback */
+}
+
+.seg-block {
+    flex-shrink: 0;
+    margin-right: 1px;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+}
+
+.seg-block:hover {
+    opacity: 1;
+    z-index: 10;
+}
+
+.seg-block.highlight-active {
+    border: 1px solid var(--text-primary);
+    opacity: 1;
+    z-index: 20;
+    position: relative;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+/* ========== Matches ========== */
+.match-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+}
+
+.match-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--panel-border);
+    border-left: 3px solid var(--accent);
+    padding: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.2s;
+    cursor: pointer;
+}
+
+.match-card:hover {
+    background: rgba(255, 255, 255, 0.05);
+    transform: translateX(5px);
+}
+
+.match-info strong {
+    color: var(--accent);
+    font-weight: 500;
+}
+
+.match-details {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-top: 0.5rem;
+    line-height: 1.4;
+}
+
+.match-score {
+    font-size: 1.2rem;
+    font-weight: 300;
+    color: var(--text-muted);
+}
+
+.badge {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+    padding: 2px 6px;
+    border-radius: 2px;
+    font-size: 0.7rem;
+    margin-left: 0.5rem;
+}
+
+.controls-row {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-end;
+    margin-top: 1.5rem;
+}
+
+.form-label {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+}
+
+.text-danger {
+    color: var(--accent2);
+}
+
+.text-success {
+    color: var(--accent);
+}
+
+.text-center {
+    text-align: center;
+}
+
+.mt-2 {
+    margin-top: 0.5rem;
+}
+
+.mb-4 {
+    margin-bottom: 1.5rem;
+}

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -7,9 +8,11 @@
     <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='assets/iama-logo.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=ibm+plex+mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=ibm+plex+mono:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
+
 <body>
     <!-- Custom Cursor -->
     <div class="cursor"></div>
@@ -32,12 +35,18 @@
             <nav class="main-nav">
                 <ul>
                     <!-- Added onclick="toggleMenu()" to links so menu closes after clicking on mobile -->
-                    <li><a href="{{ url_for('main.feature', feature_name='genre-classification') }}" onclick="toggleMenu()">genre classification</a></li>
-                    <li><a href="{{ url_for('main.feature', feature_name='trends') }}" onclick="toggleMenu()">trends</a></li>
-                    <li><a href="{{ url_for('main.feature', feature_name='choropleth') }}" onclick="toggleMenu()">map</a></li>
-                    <li><a href="{{ url_for('main.feature', feature_name='artist-network') }}" onclick="toggleMenu()">network</a></li>
-                    <li><a href="{{ url_for('main.feature', feature_name='recommendations') }}" onclick="toggleMenu()">recommendations</a></li>
-                    <li><a href="{{ url_for('main.feature', feature_name='pattern-recognition') }}" onclick="toggleMenu()">pattern recognition</a></li>
+                    <li><a href="{{ url_for('main.feature', feature_name='genre-classification') }}"
+                            onclick="toggleMenu()">genre classification</a></li>
+                    <li><a href="{{ url_for('main.feature', feature_name='trends') }}" onclick="toggleMenu()">trends</a>
+                    </li>
+                    <li><a href="{{ url_for('main.feature', feature_name='choropleth') }}"
+                            onclick="toggleMenu()">map</a></li>
+                    <li><a href="{{ url_for('main.feature', feature_name='artist-network') }}"
+                            onclick="toggleMenu()">network</a></li>
+                    <li><a href="{{ url_for('main.feature', feature_name='recommendations') }}"
+                            onclick="toggleMenu()">recommendations</a></li>
+                    <li><a href="{{ url_for('main.feature', feature_name='pattern-recognition') }}"
+                            onclick="toggleMenu()">pattern recognition</a></li>
                 </ul>
             </nav>
         </div>
@@ -56,7 +65,7 @@
         </div>
     </footer>
     {% endblock %}
-    
+
     <script src="{{ url_for('static', filename='js/cursor.js') }}"></script>
     <script src="{{ url_for('static', filename='js/audio.js') }}"></script>
     <script src="{{ url_for('static', filename='js/animations.js') }}"></script>
@@ -91,4 +100,5 @@
         }
     </script>
 </body>
+
 </html>

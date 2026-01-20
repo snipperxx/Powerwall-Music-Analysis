@@ -1,13 +1,267 @@
 {% extends "base.html" %}
 
-{% block title %}music recommendations - iama{% endblock %}
+{% block title %}music recommender - iama{% endblock %}
 
 {% block content %}
-<section class="feature-page">
-    <div class="container">
-        <h1>{{ page_title }}</h1>
-        <p>this is the dedicated page for music recommendations. discover your next favorite song through intelligent algorithms that understand your unique taste in music.</p>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/recommendations.css') }}">
 
+<div class="app-container">
+    <div class="rec-grid">
+        <!-- COLUMN 1: SEARCH -->
+        <div class="panel">
+            <div class="panel-header">
+                <span>1. Search Repository</span>
+                <span class="logo-icon">🔍</span>
+            </div>
+            <div class="panel-body">
+                <div class="input-group">
+                    <select id="searchMode" class="form-select" onchange="toggleInputs()">
+                        <option value="song">Song</option>
+                        <option value="artist">Artist</option>
+                    </select>
+                    <input type="text" id="searchInput" class="form-control" placeholder="Enter song title...">
+                </div>
+                <button class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;" onclick="resetAndSearch()">
+                    Search
+                </button>
+
+                <div id="searchResult" class="scrollable-list">
+                    <div class="empty-state">
+                        <p>👈 Select mode and search.</p>
+                    </div>
+                </div>
+
+                <div class="pagination-controls">
+                    <button class="btn btn-sm" onclick="changePage(-1)" id="btnPrev" disabled>« Prev</button>
+                    <span class="text-muted small" id="pageIndicator">Page 1</span>
+                    <button class="btn btn-sm" onclick="changePage(1)" id="btnNext" disabled>Next »</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- COLUMN 2: HISTORY -->
+        <div class="panel">
+            <div class="panel-header">
+                <span>2. Listening History</span>
+                <button class="btn btn-sm btn-danger" onclick="clearHistory()">Clear</button>
+            </div>
+            <div class="panel-body">
+                <div id="myHistory" class="scrollable-list" style="margin-bottom: 1rem;">
+                    <div class="empty-state">
+                        <p>No songs selected.<br>Add from search results.</p>
+                    </div>
+                </div>
+
+                <button class="btn btn-success" style="width: 100%; padding: 1rem;" onclick="getRec()">
+                    🚀 Generate Recommendations
+                </button>
+            </div>
+        </div>
+
+        <!-- COLUMN 3: RECOMMENDATIONS -->
+        <div class="panel">
+            <div class="panel-header" style="color: var(--accent);">
+                <span>3. Recommended for You</span>
+                <span class="logo-icon">✨</span>
+            </div>
+            <div class="panel-body">
+                <div id="recResult" class="scrollable-list">
+                    <div class="empty-state">
+                        <p>Add songs to history, then click the green button.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-</section>
+</div>
+
+<script>
+    // Configuration
+    const API_BASE = 'http://localhost:8000';
+    let currentPage = 1;
+
+    // --- UI Helpers ---
+    function toggleInputs() {
+        const mode = document.getElementById('searchMode').value;
+        const textInput = document.getElementById('searchInput');
+        textInput.value = '';
+        textInput.placeholder = mode === 'artist' ? "Enter artist name..." : "Enter song title...";
+    }
+
+    // --- Search Logic ---
+    function resetAndSearch() {
+        currentPage = 1;
+        doSearch();
+    }
+
+    function changePage(delta) {
+        currentPage += delta;
+        if (currentPage < 1) currentPage = 1;
+        doSearch();
+    }
+
+    async function doSearch() {
+        const mode = document.getElementById('searchMode').value;
+        const query = document.getElementById('searchInput').value;
+        const div = document.getElementById('searchResult');
+
+        document.getElementById('pageIndicator').innerText = `Page ${currentPage}`;
+        div.innerHTML = '<div class="empty-state"><p>Searching...</p></div>';
+
+        try {
+            const url = `${API_BASE}/api/search?mode=${mode}&query=${encodeURIComponent(query)}&page=${currentPage}`;
+            const res = await fetch(url);
+
+            if (!res.ok) throw new Error(`Server Error: ${res.status}`);
+
+            const data = await res.json();
+            div.innerHTML = '';
+
+            document.getElementById('btnPrev').disabled = (currentPage <= 1);
+            document.getElementById('btnNext').disabled = (data.length < 50);
+
+            if (data.length === 0) {
+                div.innerHTML = '<div class="empty-state"><p>No results found.</p></div>';
+                return;
+            }
+
+            data.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'list-item';
+                const sid = item.song_id;
+
+                el.innerHTML = `
+                    <div class="list-item-content">
+                        <div class="item-title">${item.track_name || 'Unknown Title'}</div>
+                        <div class="item-subtitle">${item.artists || 'Unknown Artist'}</div>
+                    </div>
+                    <button class="btn btn-circle btn-primary" onclick="addSong('${sid}')" title="Add to History">+</button>
+                `;
+                div.appendChild(el);
+            });
+        } catch (e) {
+            console.error(e);
+            div.innerHTML = `<div class="empty-state text-danger"><p>Connection Failed.</p></div>`;
+        }
+    }
+
+    // --- History Logic ---
+    async function addSong(sid) {
+        try {
+            const res = await fetch(`${API_BASE}/api/save`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ song_id: sid }),
+                credentials: 'include'
+            });
+
+            if (res.ok) {
+                console.log("Add success, reloading history...");
+                await loadHistory();
+            } else {
+                console.error("Save failed", await res.text());
+                alert("Server Error: Could not save song.");
+            }
+        } catch (e) {
+            console.error(e);
+            alert("Network Error: Failed to add song.");
+        }
+    }
+
+    async function loadHistory() {
+        try {
+            const res = await fetch(`${API_BASE}/api/history`, {
+                credentials: 'include'
+            });
+            const data = await res.json();
+            const div = document.getElementById('myHistory');
+
+            div.innerHTML = '';
+
+            if (data.length === 0) {
+                div.innerHTML = '<div class="empty-state"><p>No songs selected.<br>Add from search results.</p></div>';
+                return;
+            }
+
+            data.forEach(item => {
+                div.innerHTML += `
+                    <div class="list-item history-item">
+                        <div class="list-item-content">
+                            <div class="item-title">${item.title || item.song_id}</div>
+                            <div class="item-subtitle">${item.artist}</div>
+                        </div>
+                    </div>`;
+            });
+        } catch (e) {
+            console.error("History Load Error:", e);
+            document.getElementById('myHistory').innerHTML = '<div class="empty-state text-danger"><p>Failed to load history.</p></div>';
+        }
+    }
+
+    async function clearHistory() {
+        if (confirm('Clear current session history?')) {
+            await fetch(`${API_BASE}/api/clear`, {
+                method: 'POST',
+                credentials: 'include'
+            });
+            loadHistory();
+            document.getElementById('recResult').innerHTML = '<div class="empty-state"><p>Add songs to history, then click the green button.</p></div>';
+        }
+    }
+
+    // --- Recommendation Logic ---
+    async function getRec() {
+        const div = document.getElementById('recResult');
+        div.innerHTML = '<div class="empty-state"><p>🤖 Computing Collaborative Filtering...</p></div>';
+
+        try {
+            const res = await fetch(`${API_BASE}/api/predict`, {
+                credentials: 'include'
+            });
+            const data = await res.json();
+
+            div.innerHTML = '';
+            if (data.length === 0) {
+                div.innerHTML = '<div class="empty-state text-warning"><p>Not enough history data.</p></div>';
+                return;
+            }
+
+            data.forEach((item, idx) => {
+                const query = encodeURIComponent(`${item.artist} ${item.title}`);
+                const spotifyUrl = `https://open.spotify.com/search/${query}`;
+                const youtubeUrl = `https://www.youtube.com/results?search_query=${query}`;
+                const isHot = item.score === 'Hot';
+
+                div.innerHTML += `
+                    <div class="list-item rec-item">
+                        <div class="list-item-content">
+                            <div class="item-title">
+                                <span class="index-badge">${idx + 1}.</span>
+                                ${item.title}
+                            </div>
+                            <div class="item-subtitle" style="padding-left: 1.5rem;">${item.artist || 'Unknown Artist'}</div>
+                        </div>
+
+                        <div class="external-links">
+                            <span class="score-badge ${isHot ? 'hot' : ''}">${isHot ? 'HOT' : item.score}</span>
+                            <a href="${spotifyUrl}" target="_blank" class="link-btn" title="Play on Spotify">Sp</a>
+                            <a href="${youtubeUrl}" target="_blank" class="link-btn yt" title="Search on YouTube">YT</a>
+                        </div>
+                    </div>
+                `;
+            });
+        } catch (e) {
+            div.innerHTML = '<div class="empty-state text-danger"><p>Prediction Failed.</p></div>';
+        }
+    }
+
+    // Initial Load
+    document.addEventListener('DOMContentLoaded', function () {
+        loadHistory();
+        doSearch();
+    });
+</script>
+{% endblock %}
+
+{% block footer %}
 {% endblock %}

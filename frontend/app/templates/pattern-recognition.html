@@ -3,11 +3,318 @@
 {% block title %}pattern recognition - iama{% endblock %}
 
 {% block content %}
-<section class="feature-page">
-    <div class="container">
-        <h1>{{ page_title }}</h1>
-        <p>this is the dedicated page for pattern recognition. learn how our model protects creative rights by comparing new uploads against existing works to identify copyright violations.</p>
-        
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pattern-recognition.css') }}">
+
+<div class="app-container">
+    <div class="main-grid">
+        <!-- LEFT PANEL: SEARCH -->
+        <div class="panel">
+            <div class="panel-header">
+                <span>Search Database</span>
+                <span class="logo-icon">🔍</span>
+            </div>
+            <div class="panel-body">
+                <div class="input-group">
+                    <select id="searchMode" class="form-select">
+                        <option value="song">Title</option>
+                        <option value="artist">Artist</option>
+                    </select>
+                    <input type="text" id="searchInput" class="form-control" placeholder="Keywords...">
+                </div>
+                <button class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;" onclick="doSearch()">
+                    Search
+                </button>
+
+                <div id="searchResult" class="list-group" style="max-height: 400px; overflow-y: auto;">
+                    <div class="text-center text-muted mt-2">Results will appear here.</div>
+                </div>
+
+                <div class="controls-row"
+                    style="justify-content: space-between; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--panel-border);">
+                    <button class="btn btn-sm" onclick="changePage(-1)">«</button>
+                    <span class="text-muted small" id="pageIndicator" style="align-self: center;">Page 1</span>
+                    <button class="btn btn-sm" onclick="changePage(1)">»</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL: COMPARATOR -->
+        <div class="panel">
+            <div class="panel-header">
+                <span>Comparator Deck</span>
+                <button class="btn btn-sm btn-danger" onclick="clearSlots()">Clear All</button>
+            </div>
+            <div class="panel-body">
+                <div class="slots-container">
+                    <div id="slotA" class="slot-card">
+                        <div class="slot-label">Track A</div>
+                        <div class="content">
+                            <span class="text-muted">Not Selected</span>
+                        </div>
+                    </div>
+                    <div id="slotB" class="slot-card">
+                        <div class="slot-label">Track B</div>
+                        <div class="content">
+                            <span class="text-muted">Not Selected</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="controls-row">
+                    <div style="flex: 1;">
+                        <label for="minMatchLen" class="form-label">Min Consecutive Segments</label>
+                        <input type="number" id="minMatchLen" class="form-control" value="2" min="1" max="20">
+                    </div>
+                    <div style="flex: 2;">
+                        <label class="form-label">&nbsp;</label>
+                        <button id="compareBtn" class="btn btn-primary" style="width: 100%;" onclick="runCompare()"
+                            disabled>
+                            Start Comparison
+                        </button>
+                    </div>
+                </div>
+                <div id="errorMsg" class="text-danger mt-2 text-center small"></div>
+
+                <!-- RESULTS AREA -->
+                <div id="resultArea"
+                    style="display: none; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--panel-border);">
+                    <div class="mb-4">
+                        <div class="controls-row" style="margin-bottom: 0.5rem; justify-content: space-between;">
+                            <strong>Track A</strong>
+                            <small class="text-muted" id="labelA"></small>
+                        </div>
+                        <div class="track-viz-container" id="trackA_viz"></div>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="controls-row" style="margin-bottom: 0.5rem; justify-content: space-between;">
+                            <strong>Track B</strong>
+                            <small class="text-muted" id="labelB"></small>
+                        </div>
+                        <div class="track-viz-container" id="trackB_viz"></div>
+                    </div>
+
+                    <h3 class="item-title"
+                        style="margin-bottom: 1rem; border-bottom: 1px solid var(--panel-border); padding-bottom: 0.5rem;">
+                        Continuous Matches</h3>
+                    <div class="match-grid" id="matchList"></div>
+                </div>
+            </div>
+        </div>
     </div>
-</section>
+</div>
+
+<script>
+    const API_BASE = 'http://localhost:8000';
+    let currentPage = 1;
+    let selection = { a: null, b: null };
+
+    // --- Search Logic ---
+    async function doSearch() {
+        const mode = document.getElementById('searchMode').value;
+        const query = document.getElementById('searchInput').value;
+        const div = document.getElementById('searchResult');
+        div.innerHTML = '<div class="text-center text-muted mt-2">Searching...</div>';
+        document.getElementById('pageIndicator').innerText = `Page ${currentPage}`;
+
+        try {
+            const res = await fetch(`${API_BASE}/api/search?mode=${mode}&query=${encodeURIComponent(query)}&page=${currentPage}`);
+            const data = await res.json();
+            div.innerHTML = '';
+
+            if (!data.length) {
+                div.innerHTML = '<div class="text-center text-muted mt-2">No results.</div>';
+                return;
+            }
+
+            data.forEach(item => {
+                const safeTitle = (item.track_name || 'Unknown').replace(/'/g, "&apos;");
+                const safeArtist = (item.artists || 'Unknown').replace(/'/g, "&apos;");
+
+                div.innerHTML += `
+                    <div class="list-item" onclick="selectTrack('${item.track_id}', '${safeTitle}', '${safeArtist}')">
+                        <div class="list-item-content">
+                            <div class="item-title">${item.track_name}</div>
+                            <div class="item-subtitle">${item.artists}</div>
+                        </div>
+                        <button class="btn btn-sm">Select</button>
+                    </div>`;
+            });
+        } catch (e) {
+            div.innerHTML = '<div class="text-danger text-center mt-2">Connection Error</div>';
+        }
+    }
+
+    function changePage(delta) {
+        if (currentPage + delta < 1) return;
+        currentPage += delta;
+        doSearch();
+    }
+
+    // --- Slot Logic ---
+    function selectTrack(id, title, artist) {
+        const t = { id, title, artist };
+        if (!selection.a) selection.a = t;
+        else if (!selection.b) selection.b = t;
+        else selection.b = t; // overwrite B if both full
+        updateSlotUI();
+    }
+
+    function clearSlots() {
+        selection.a = null; selection.b = null;
+        document.getElementById('resultArea').style.display = 'none';
+        updateSlotUI();
+    }
+
+    function updateSlotUI() {
+        renderSlot('slotA', selection.a);
+        renderSlot('slotB', selection.b);
+        document.getElementById('compareBtn').disabled = !(selection.a && selection.b);
+    }
+
+    function renderSlot(elId, data) {
+        const el = document.getElementById(elId);
+        if (data) {
+            el.classList.add('filled');
+            el.querySelector('.content').innerHTML = `
+                <div class="slot-content-title">${data.title}</div>
+                <div class="slot-content-artist">${data.artist}</div>
+                <div class="slot-content-id">${data.id}</div>`;
+        } else {
+            el.classList.remove('filled');
+            el.querySelector('.content').innerHTML = '<span class="text-muted">Not Selected</span>';
+        }
+    }
+
+    // --- Compare Logic ---
+    async function runCompare() {
+        if (!selection.a || !selection.b) return;
+
+        const minLen = document.getElementById('minMatchLen').value;
+        const btn = document.getElementById('compareBtn');
+
+        document.getElementById('errorMsg').innerText = '';
+        document.getElementById('resultArea').style.display = 'none';
+        btn.disabled = true; btn.innerText = 'Analyzing...';
+
+        try {
+            const resp = await fetch(`${API_BASE}/api/compare`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    id_a: selection.a.id,
+                    id_b: selection.b.id,
+                    min_len: parseInt(minLen) || 1
+                })
+            });
+
+            const data = await resp.json();
+            if (!resp.ok) throw new Error(data.error || 'Server Error');
+
+            renderTrack('trackA_viz', data.track_a, 'segA');
+            renderTrack('trackB_viz', data.track_b, 'segB');
+            renderMatches(data.matches);
+
+            document.getElementById('labelA').innerText = `${selection.a.title}`;
+            document.getElementById('labelB').innerText = `${selection.b.title}`;
+            document.getElementById('resultArea').style.display = 'block';
+
+        } catch (e) {
+            document.getElementById('errorMsg').innerText = e.message;
+        } finally {
+            btn.disabled = false; btn.innerText = 'Start Comparison';
+        }
+    }
+
+    function renderTrack(containerId, segments, idPrefix) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = '';
+        const PIXELS_PER_SEC = 40;
+
+        segments.forEach(seg => {
+            const el = document.createElement('div');
+            el.className = 'seg-block';
+            el.id = `${idPrefix}_${seg.id}`;
+            el.style.backgroundColor = seg.color;
+            el.style.width = Math.max(seg.duration * PIXELS_PER_SEC, 3) + 'px';
+            el.style.height = (seg.height * 100) + '%';
+            el.title = `Seg #${seg.id} (${seg.start.toFixed(1)}s)`;
+            container.appendChild(el);
+        });
+    }
+
+    function renderMatches(matches) {
+        const container = document.getElementById('matchList');
+        container.innerHTML = '';
+        if (matches.length === 0) {
+            container.innerHTML = '<div class="text-muted p-3">No continuous matches found with current threshold.</div>';
+            return;
+        }
+
+        matches.forEach((m, idx) => {
+            const textA = m.length > 1 ? `#${m.seg_a}-${m.seg_a + m.length - 1}` : `#${m.seg_a}`;
+            const textB = m.length > 1 ? `#${m.seg_b}-${m.seg_b + m.length - 1}` : `#${m.seg_b}`;
+
+            const score = Math.round(m.score); // Ensure round number
+
+            const card = document.createElement('div');
+            card.className = 'match-card';
+            card.onclick = () => highlightSegs(m.seg_a, m.seg_b, m.length);
+            card.onmouseout = () => removeHighlight();
+
+            card.innerHTML = `
+                <div class="match-info">
+                    <strong>Match #${idx + 1}</strong> <span class="badge">${m.length} Segments</span>
+                    <div class="match-details">
+                        A: ${textA} (${formatTime(m.time_a)}) <br>
+                        B: ${textB} (${formatTime(m.time_b)})
+                    </div>
+                </div>
+                <div class="match-score">${score}%</div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60).toString().padStart(2, '0');
+        return `${m}:${s}`;
+    }
+
+    function highlightSegs(startA, startB, length) {
+        length = length || 1;
+        // First remove any existing highlights to be safe
+        removeHighlight();
+
+        for (let i = 0; i < length; i++) {
+            const idA = startA + i;
+            const idB = startB + i;
+
+            const elA = document.getElementById(`segA_${idA}`);
+            const elB = document.getElementById(`segB_${idB}`);
+
+            if (elA) {
+                elA.classList.add('highlight-active');
+                if (i === 0) elA.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+            }
+            if (elB) {
+                elB.classList.add('highlight-active');
+                if (i === 0) elB.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+            }
+        }
+    }
+
+    function removeHighlight() {
+        document.querySelectorAll('.highlight-active').forEach(el => el.classList.remove('highlight-active'));
+    }
+
+    // Auto-load simplified initial state
+    document.addEventListener('DOMContentLoaded', () => {
+        doSearch();
+    });
+</script>
+{% endblock %}
+
+{% block footer %}
 {% endblock %}

@@ -1,228 +1,270 @@
 document.addEventListener('DOMContentLoaded', async () => {
     const canvas = document.getElementById('globeCanvas');
-    const context = canvas.getContext('2d');
-    
-    // --- CANVAS SETUP ---
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-    const dpr = window.devicePixelRatio || 1;
-    
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
-    context.scale(dpr, dpr);
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
+    // Optimize: alpha false is faster, but we need to paint the background manually
+    const context = canvas.getContext('2d', { alpha: false });
 
-    // --- GLOBE CONFIG ---
-    let currentScale = height * 0.9;
-    
+    // --- VARIABLES ---
+    const dpr = window.devicePixelRatio || 1;
+    let width, height;
+    let currentScale = window.innerHeight * 0.9;
+
+    // --- D3 SETUP ---
     const projection = d3.geoOrthographic()
-        .fitWidth(width, {type: "Sphere"})
+        .fitWidth(window.innerWidth, { type: "Sphere" })
         .scale(currentScale)
-        .translate([width / 2, height / 2]);
+        .translate([window.innerWidth / 2, window.innerHeight / 2]);
 
     const path = d3.geoPath(projection, context);
-    
+
     // --- STATE ---
     let land = null;
     let currentNodes = [];
     let currentEdges = [];
     let selectedArtistId = null;
     let hoveredNode = null;
-    let v0, q0, r0; // Drag variables
+    let renderRequested = false;
 
-    // --- SIDE PANEL ELEMENTS ---
-    const panelTitle = document.getElementById('panelTitle');
-    const panelList = document.getElementById('panelList');
+    // --- RESIZE HANDLER ---
+    function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+        context.scale(dpr, dpr);
+        projection.translate([width / 2, height / 2]);
+        requestRender();
+    }
 
-    // --- LOAD DATA ---
+    window.addEventListener('resize', resize);
+    resize(); // Initial call
+
+    // --- DATA LOADING ---
     try {
         const world = await d3.json('https://unpkg.com/world-atlas@2.0.2/countries-110m.json');
         land = topojson.feature(world, world.objects.countries);
         loadTopConnectedArtists();
+        requestRender();
     } catch (e) {
         console.error("Data error:", e);
     }
 
-    // --- RENDER FUNCTION (Unchanged) ---
+    // --- RENDER LOOP (Optimized) ---
+    function requestRender() {
+        if (!renderRequested) {
+            renderRequested = true;
+            requestAnimationFrame(render);
+        }
+    }
+
     function render() {
-        context.clearRect(0, 0, width, height);
-        
-        // 1. Water
-        context.beginPath(); path({type: "Sphere"});
-        context.fillStyle = "#111"; context.fill();
-        
-        // 2. Land
+        renderRequested = false;
+
+        // 1. Clear & Background
+        context.fillStyle = "#111";
+        context.fillRect(0, 0, width, height);
+
+        // 2. Globe Sphere
+        context.beginPath(); path({ type: "Sphere" });
+        context.fillStyle = "#1a1a1a"; context.fill();
+
+        // 3. Land
         if (land) {
             context.beginPath(); path(land);
-            context.fillStyle = "#050505"; context.fill();
+            context.fillStyle = "#090909"; context.fill();
             context.strokeStyle = "#222"; context.lineWidth = 0.5; context.stroke();
         }
 
-        // 3. Atmosphere
-        context.beginPath(); path({type: "Sphere"});
+        // 4. Atmosphere Outline
+        context.beginPath(); path({ type: "Sphere" });
         context.strokeStyle = "#ffffff15"; context.lineWidth = 2; context.stroke();
 
-        // 4. Edges
+        // 5. Edges
         if (currentEdges.length > 0) {
+            const center = projection.invert([width / 2, height / 2]);
             context.beginPath();
             currentEdges.forEach(edge => {
                 const source = currentNodes.find(n => n.artist_id === edge.source);
                 const target = currentNodes.find(n => n.artist_id === edge.target);
                 if (source && target) {
-                    path({type: "LineString", coordinates: [[source.artist_longitude, source.artist_latitude], [target.artist_longitude, target.artist_latitude]]});
+                    // Optimization: Only draw if roughly visible
+                    if (d3.geoDistance([source.artist_longitude, source.artist_latitude], center) < 1.6 ||
+                        d3.geoDistance([target.artist_longitude, target.artist_latitude], center) < 1.6) {
+                        path({ type: "LineString", coordinates: [[source.artist_longitude, source.artist_latitude], [target.artist_longitude, target.artist_latitude]] });
+                    }
                 }
             });
-            context.strokeStyle = "rgba(0, 255, 136, 0.4)"; context.lineWidth = 1.5; context.stroke();
+            context.strokeStyle = "rgba(0, 255, 136, 0.4)"; context.lineWidth = 1.0; context.stroke();
         }
 
-        // 5. Nodes
+        // 6. Nodes
         if (currentNodes.length > 0) {
-            const center = projection.invert([width/2, height/2]);
-            currentNodes.forEach(node => {
-                const [lon, lat] = [node.artist_longitude, node.artist_latitude];
-                if (d3.geoDistance([lon, lat], center) > 1.57) return;
-                const p = projection([lon, lat]);
-                context.beginPath();
-                let r = 3; 
-                if (node.artist_id === selectedArtistId) r = 8;
-                else if (node === hoveredNode) r = 6;
-                context.arc(p[0], p[1], r, 0, 2 * Math.PI);
-                if (node.artist_id === selectedArtistId) {
-                    context.fillStyle = "#00ff88"; context.shadowBlur = 20; context.shadowColor = "#00ff88";
-                } else if (node === hoveredNode) {
-                    context.fillStyle = "#fff"; context.shadowBlur = 10; context.shadowColor = "#fff";
-                } else {
-                    context.fillStyle = "rgba(0, 255, 136, 0.7)"; context.shadowBlur = 0;
+            const center = projection.invert([width / 2, height / 2]);
+
+            // Filter visible nodes once
+            const visibleNodes = currentNodes.filter(node =>
+                d3.geoDistance([node.artist_longitude, node.artist_latitude], center) <= 1.57
+            );
+
+            // Draw Standard Nodes (Batch)
+            context.beginPath();
+            visibleNodes.forEach(node => {
+                if (node.artist_id !== selectedArtistId && node !== hoveredNode) {
+                    const p = projection([node.artist_longitude, node.artist_latitude]);
+                    context.moveTo(p[0] + 3, p[1]);
+                    context.arc(p[0], p[1], 3, 0, 2 * Math.PI);
                 }
-                context.fill(); context.shadowBlur = 0;
+            });
+            context.fillStyle = "rgba(0, 255, 136, 0.7)";
+            context.fill();
+
+            // Draw Interactive Nodes (Selected/Hovered)
+            const specialNodes = visibleNodes.filter(n => n.artist_id === selectedArtistId || n === hoveredNode);
+            specialNodes.forEach(node => {
+                const isSelected = node.artist_id === selectedArtistId;
+                const p = projection([node.artist_longitude, node.artist_latitude]);
+
+                // Glow
+                context.beginPath();
+                context.arc(p[0], p[1], isSelected ? 15 : 10, 0, 2 * Math.PI);
+                context.fillStyle = isSelected ? "rgba(0, 255, 136, 0.3)" : "rgba(255, 255, 255, 0.3)";
+                context.fill();
+
+                // Center
+                context.beginPath();
+                context.arc(p[0], p[1], isSelected ? 6 : 5, 0, 2 * Math.PI);
+                context.fillStyle = isSelected ? "#00ff88" : "#ffffff";
+                context.fill();
             });
         }
     }
 
-    // --- DRAG (ROTATION) ---
+    // --- HELPER: HIT TEST ---
+    function findNodeAt(mx, my) {
+        if (!currentNodes.length) return null;
+        const center = projection.invert([width / 2, height / 2]);
+        const hitRadius = 15; // pixels
+
+        // Iterate backwards (draw order) to catch top nodes first
+        for (let i = currentNodes.length - 1; i >= 0; i--) {
+            const node = currentNodes[i];
+            // Check visibility
+            if (d3.geoDistance([node.artist_longitude, node.artist_latitude], center) > 1.57) continue;
+
+            const p = projection([node.artist_longitude, node.artist_latitude]);
+            // Check distance
+            if (Math.abs(p[0] - mx) < hitRadius && Math.abs(p[1] - my) < hitRadius) {
+                return node;
+            }
+        }
+        return null;
+    }
+
+    // --- INTERACTION: DRAG ---
+    let v0, r0, q0;
     const drag = d3.drag()
         .on("start", (event) => {
-            d3.select(canvas).interrupt(); // Stop auto-rotation if any
-            r0 = projection.rotate();
             v0 = [event.x, event.y];
+            r0 = projection.rotate();
         })
         .on("drag", (event) => {
             const v1 = [event.x, event.y];
-            const k = 100 / projection.scale(); 
             const dx = v1[0] - v0[0];
             const dy = v1[1] - v0[1];
-            
-            const newLambda = r0[0] + dx * k;
-            let newPhi = r0[1] - dy * k;
-            newPhi = Math.max(-90, Math.min(90, newPhi));
-            
-            projection.rotate([newLambda, newPhi, r0[2] || 0]);
-            render();
-            updateTooltipPosition();
-        })
-        .on("end", () => { v0 = null; });
+            const sensitivity = 75 / projection.scale();
+
+            projection.rotate([r0[0] + dx * sensitivity, Math.max(-90, Math.min(90, r0[1] - dy * sensitivity)), r0[2]]);
+
+            if (hoveredNode) {
+                hoveredNode = null; // Clear hover during drag
+                hideTooltip();
+            }
+            requestRender();
+        });
 
     d3.select(canvas).call(drag);
 
-    // --- ZOOM LOGIC (UPDATED) ---
-    const zoom = d3.zoom()
-        .scaleExtent([200, 8000]) // Increased max zoom
-        // NEW: Filter out touch events for zoom. 
-        // This ensures mobile 'touchmove' is only caught by drag (rotate),
-        // preventing pinch-to-zoom.
-        .filter((event) => {
-            // Allow wheel (mouse) and mousedown (for double click), reject touchstart
-            return !event.type.startsWith('touch'); 
-        })
-        .on("zoom", (event) => {
-            projection.scale(event.transform.k);
-            render();
-            updateTooltipPosition();
-        });
-
-    d3.select(canvas)
-        .call(zoom)
-        .call(zoom.transform, d3.zoomIdentity.scale(currentScale))
-        .on("dblclick.zoom", null); // Optional: Disable double click zoom
-
-    // --- NEW: ZOOM BUTTONS ---
-    document.getElementById('zoomInBtn').addEventListener('click', (e) => {
-        e.stopPropagation(); // Prevent closing side panel
-        d3.select(canvas).transition().duration(500).call(zoom.scaleBy, 1.5);
-    });
-
-    document.getElementById('zoomOutBtn').addEventListener('click', (e) => {
-        e.stopPropagation();
-        d3.select(canvas).transition().duration(500).call(zoom.scaleBy, 0.75);
-    });
-
-    // --- GLOBAL: TOGGLE SIDE PANEL ---
-    // Make this function global so the HTML onclick="" can find it
-    window.toggleSidePanel = function() {
-        if (window.innerWidth <= 768) {
-            const panel = document.getElementById('sidePanel');
-            panel.classList.toggle('open');
-        }
-    };
-
-    // Prevent panel close when clicking list items
-    document.getElementById('panelList').addEventListener('click', (e) => {
-        e.stopPropagation();
-    });
-
-    // --- HOVER LOGIC ---
+    // --- INTERACTION: HOVER ---
     canvas.addEventListener('mousemove', (e) => {
-        if (v0) return; // Dragging
+        // Ignore if dragging (d3.event might be active, but simple check:)
+        if (e.buttons === 1) return;
+
         const rect = canvas.getBoundingClientRect();
         const mx = e.clientX - rect.left;
         const my = e.clientY - rect.top;
 
-        let found = null;
-        const center = projection.invert([width/2, height/2]);
+        const found = findNodeAt(mx, my);
 
-        for (const node of currentNodes) {
-            if (d3.geoDistance([node.artist_longitude, node.artist_latitude], center) > 1.57) continue;
-            const p = projection([node.artist_longitude, node.artist_latitude]);
-            if (Math.hypot(p[0] - mx, p[1] - my) < 15) {
-                found = node;
-                break;
-            }
-        }
         if (found !== hoveredNode) {
             hoveredNode = found;
-            found ? showTooltip(found) : hideTooltip();
-            render();
+            if (found) showTooltip(found);
+            else hideTooltip();
+            requestRender();
         }
     });
 
-    // --- CLICK LOGIC ---
-    let isDragging = false;
-    let startX = 0, startY = 0;
+    // --- INTERACTION: CLICK ---
+    // We use a simple distance check between mousedown and click 
+    // to distinguish a "Click" from a "Drag release"
+    let clickStartX = 0;
+    let clickStartY = 0;
 
-    canvas.addEventListener('mousedown', (e) => { isDragging = false; startX = e.clientX; startY = e.clientY; });
-    canvas.addEventListener('touchstart', (e) => { isDragging = false; startX = e.touches[0].clientX; startY = e.touches[0].clientY; }, {passive: false});
-    
-    canvas.addEventListener('touchmove', (e) => {
-        if (Math.hypot(e.touches[0].clientX - startX, e.touches[0].clientY - startY) > 5) isDragging = true;
-    }, {passive: false});
-    
-    canvas.addEventListener('mousemove', (e) => {
-        if (Math.hypot(e.clientX - startX, e.clientY - startY) > 5) isDragging = true;
+    canvas.addEventListener('mousedown', (e) => {
+        clickStartX = e.clientX;
+        clickStartY = e.clientY;
     });
 
     canvas.addEventListener('click', (e) => {
-        if (isDragging) return;
-        if (hoveredNode) {
-            selectArtist(hoveredNode.artist_id);
+        // Calculate distance moved
+        const dist = Math.hypot(e.clientX - clickStartX, e.clientY - clickStartY);
+
+        // If moved more than 5px, assume it was a drag, not a click
+        if (dist > 5) return;
+
+        // Perform explicit hit test on click to ensure accuracy
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+
+        const targetNode = findNodeAt(mx, my);
+
+        if (targetNode) {
+            selectArtist(targetNode.artist_id);
         } else {
-            // Clicking empty space: Close panel on mobile
+            // Clicked empty space
             document.getElementById('sidePanel').classList.remove('open');
             hideTooltip();
         }
     });
 
-    // --- TOOLTIP UI ---
+    // --- ZOOM ---
+    const zoom = d3.zoom()
+        .scaleExtent([200, 8000])
+        .filter(event => !event.type.startsWith('touch'))
+        .on("zoom", (event) => {
+            projection.scale(event.transform.k);
+            requestRender();
+            updateTooltipPosition();
+        });
+
+    d3.select(canvas).call(zoom).call(zoom.transform, d3.zoomIdentity.scale(currentScale)).on("dblclick.zoom", null);
+
+    // Zoom Buttons
+    document.getElementById('zoomInBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        d3.select(canvas).transition().duration(500).call(zoom.scaleBy, 1.5);
+    });
+    document.getElementById('zoomOutBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        d3.select(canvas).transition().duration(500).call(zoom.scaleBy, 0.75);
+    });
+
+    // --- UI HELPERS ---
+    window.toggleSidePanel = function () {
+        document.getElementById('sidePanel').classList.toggle('open');
+    };
+
     const tt = document.getElementById('tooltip');
     const ttName = document.getElementById('tt-name');
     const ttLoc = document.getElementById('tt-loc');
@@ -244,14 +286,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     function hideTooltip() { tt.style.opacity = 0; }
 
     function updateTooltipPosition() {
-        if (!hoveredNode) return;
+        if (!hoveredNode || tt.style.opacity === '0') return;
         const p = projection([hoveredNode.artist_longitude, hoveredNode.artist_latitude]);
         const rect = canvas.getBoundingClientRect();
         tt.style.left = (rect.left + p[0]) + 'px';
         tt.style.top = (rect.top + p[1] - 40) + 'px';
     }
 
-    // --- SEARCH LOGIC (Existing) ---
+    // --- LOGIC: SELECT & LOAD ---
     const searchInput = document.getElementById('artistSearch');
     const suggestionsBox = document.getElementById('suggestions');
     let debounceTimeout;
@@ -279,10 +321,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         }, 300);
     });
 
-    // --- CORE LOGIC: SELECT & LOAD DATA ---
     function selectArtist(artistId) {
         suggestionsBox.style.display = 'none';
         selectedArtistId = artistId;
+        // Visual feedback immediately
+        requestRender();
+
         fetch(`/api/artist-network/${artistId}`)
             .then(r => r.json())
             .then(data => {
@@ -293,21 +337,24 @@ document.addEventListener('DOMContentLoaded', async () => {
                     searchInput.value = data.center.artist_name;
                     updateSidePanelSimilar(data.center.artist_name, data.nodes);
                     if (data.center.artist_latitude) rotateTo(data.center.artist_latitude, data.center.artist_longitude);
-                } else { render(); }
+                }
+                requestRender();
             }).catch(e => console.error(e));
     }
 
     function loadTopConnectedArtists() {
+        const panelTitle = document.getElementById('panelTitle');
+        const panelList = document.getElementById('panelList');
         panelTitle.innerText = "Top Connected Artists";
         panelList.innerHTML = '<li style="justify-content:center;">Loading...</li>';
         fetch('/api/top-connected-artists')
             .then(r => r.json())
             .then(data => {
                 panelList.innerHTML = '';
-                if(data.error) return;
+                if (data.error) return;
                 data.forEach(item => {
                     const li = document.createElement('li');
-                    li.innerHTML = `<span>${item.artist_name}</span><span class="count">${item.connection_count} conn</span>`;
+                    li.innerHTML = `<span>${item.artist_name}</span><span class="count">${item.connection_count}</span>`;
                     li.onclick = () => selectArtist(item.artist_id);
                     panelList.appendChild(li);
                 });
@@ -315,6 +362,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     function updateSidePanelSimilar(centerName, nodes) {
+        const panelTitle = document.getElementById('panelTitle');
+        const panelList = document.getElementById('panelList');
         panelTitle.innerText = `Similar to: ${centerName}`;
         panelList.innerHTML = '';
         const similar = nodes.filter(n => n.artist_name !== centerName);
@@ -326,13 +375,11 @@ document.addEventListener('DOMContentLoaded', async () => {
             const li = document.createElement('li');
             li.innerText = node.artist_name;
             li.onclick = () => selectArtist(node.artist_id);
-            li.onmouseenter = () => { hoveredNode = node; showTooltip(node); render(); };
-            li.onmouseleave = () => { hoveredNode = null; hideTooltip(); render(); };
+            li.onmouseenter = () => { hoveredNode = node; showTooltip(node); requestRender(); };
+            li.onmouseleave = () => { hoveredNode = null; hideTooltip(); requestRender(); };
             panelList.appendChild(li);
         });
-        
-        // Open panel automatically on mobile when artist selected
-        if(window.innerWidth <= 768) document.getElementById('sidePanel').classList.add('open');
+        if (window.innerWidth <= 768) document.getElementById('sidePanel').classList.add('open');
     }
 
     function rotateTo(lat, lon) {
@@ -344,25 +391,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             .tween("rotate", () => {
                 return (t) => {
                     projection.rotate(i(t));
-                    render();
+                    requestRender();
                     updateTooltipPosition();
                 };
             });
     }
-
-    // --- RESIZE ---
-    window.addEventListener('resize', () => {
-        clearTimeout(window.resizeTimer);
-        window.resizeTimer = setTimeout(() => {
-            const w = window.innerWidth;
-            const h = window.innerHeight;
-            canvas.width = w * dpr; canvas.height = h * dpr;
-            canvas.style.width = `${w}px`; canvas.style.height = `${h}px`;
-            context.scale(dpr, dpr);
-            projection.fitWidth(w, {type: "Sphere"}).translate([w / 2, h / 2]);
-            render();
-        }, 200);
-    });
-
-    render();
 });

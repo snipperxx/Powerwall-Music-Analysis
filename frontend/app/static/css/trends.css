@@ -5,13 +5,14 @@
     --black: #050505;
     --dark-grey: #0a0a0a;
     --white: #ffffff;
-    --accent: #00ff88; /* Neon Green */
+    --accent: #00ff88;
+    /* Neon Green */
 }
 
 /* Globe Specific Container */
 .globe-section {
     position: relative;
-    width: 100%;
+    width: 100vw;
     height: 100vh;
     overflow: hidden;
     background: var(--black);
@@ -24,13 +25,10 @@
     user-select: none;
 }
 
-canvas#globeCanvas {
+#globeCanvas {
     display: block;
     width: 100%;
     height: 100%;
-    outline: none;
-    /* Important for custom touch handling in JS */
-    touch-action: none; 
 }
 
 /* =========================================
@@ -57,10 +55,10 @@ canvas#globeCanvas {
     backdrop-filter: blur(5px);
     outline: none;
     transition: border-color 0.3s;
-    
+
     /* Allow text selection inside input */
     -webkit-user-select: text;
-    user-select: text; 
+    user-select: text;
 }
 
 .search-input:focus {
@@ -112,7 +110,7 @@ canvas#globeCanvas {
     z-index: 100;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 4px 30px rgba(0,0,0,0.5);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
     overscroll-behavior: contain;
     transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -124,7 +122,7 @@ canvas#globeCanvas {
     text-transform: uppercase;
     letter-spacing: 1px;
     color: var(--accent);
-    border-bottom: 1px solid rgba(255,255,255,0.1);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     cursor: default;
 }
 
@@ -132,14 +130,15 @@ canvas#globeCanvas {
     list-style: none;
     margin: 0;
     padding: 0;
-    padding-right: 2px; /* Space for scrollbar */
+    padding-right: 2px;
+    /* Space for scrollbar */
     overflow-y: auto;
 }
 
 .side-panel li {
     padding: 0.8rem 1rem;
     font-size: 0.85rem;
-    border-bottom: 1px solid rgba(255,255,255,0.05);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -149,7 +148,7 @@ canvas#globeCanvas {
 }
 
 .side-panel li:hover {
-    background: rgba(255,255,255,0.05);
+    background: rgba(255, 255, 255, 0.05);
     color: var(--accent);
 }
 
@@ -188,7 +187,8 @@ canvas#globeCanvas {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding-bottom: 4px; /* Visual center alignment */
+    padding-bottom: 4px;
+    /* Visual center alignment */
     outline: none;
     -webkit-tap-highlight-color: transparent;
 }
@@ -216,7 +216,8 @@ canvas#globeCanvas {
     padding: 0.8rem;
     border-radius: 4px;
     z-index: 200;
-    pointer-events: none; /* Let clicks pass through to canvas if needed */
+    pointer-events: none;
+    /* Let clicks pass through to canvas if needed */
     transform: translate(-50%, -120%);
     transition: opacity 0.2s;
     min-width: 280px;
@@ -243,7 +244,7 @@ canvas#globeCanvas {
 .tt-metrics {
     margin-top: 0.8rem;
     padding-top: 0.5rem;
-    border-top: 1px solid rgba(255,255,255,0.1);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .metric-row {
@@ -262,7 +263,7 @@ canvas#globeCanvas {
 .progress-bar {
     flex-grow: 1;
     height: 6px;
-    background: rgba(255,255,255,0.15);
+    background: rgba(255, 255, 255, 0.15);
     border-radius: 3px;
     overflow: hidden;
     margin-left: 10px;
@@ -305,15 +306,18 @@ canvas#globeCanvas {
     width: 6px;
     height: 6px;
 }
+
 ::-webkit-scrollbar-track {
     background: rgba(0, 0, 0, 0.1);
     margin: 4px 0;
 }
+
 ::-webkit-scrollbar-thumb {
     background: rgba(255, 255, 255, 0.15);
     border-radius: 10px;
     transition: background 0.3s;
 }
+
 ::-webkit-scrollbar-thumb:hover {
     background: rgba(255, 255, 255, 0.3);
 }
@@ -322,16 +326,18 @@ canvas#globeCanvas {
    RESPONSIVE (MOBILE)
    ========================================= */
 @media (max-width: 768px) {
+
     /* 1. Search Bar moves up */
     .globe-ui {
         width: 92%;
-        top: 96px; 
+        top: 96px;
     }
-    
+
     .search-input {
         margin-top: 10px;
-        font-size: 16px; /* Prevents iOS auto-zoom on focus */
-        background: rgba(0,0,0,0.85);
+        font-size: 16px;
+        /* Prevents iOS auto-zoom on focus */
+        background: rgba(0, 0, 0, 0.85);
     }
 
     /* 2. Side Panel becomes Bottom Sheet */
@@ -340,12 +346,13 @@ canvas#globeCanvas {
         left: 0;
         bottom: 0;
         max-height: 60vh;
-        border-radius: 20px 20px 0 0; /* Rounded top corners */
+        border-radius: 20px 20px 0 0;
+        /* Rounded top corners */
         border: none;
-        border-top: 1px solid rgba(255,255,255,0.2);
-        box-shadow: 0 -10px 40px rgba(0,0,0,0.9);
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.9);
         z-index: 150;
-        
+
         /* Collapsed State: Only show header */
         transform: translateY(calc(100% - 55px));
         cursor: pointer;
@@ -362,13 +369,13 @@ canvas#globeCanvas {
         padding: 0.5rem;
         position: relative;
     }
-    
+
     .side-panel h3::before {
         content: '▲';
         display: block;
         text-align: center;
         font-size: 0.7rem;
-        color: rgba(255,255,255,0.3);
+        color: rgba(255, 255, 255, 0.3);
         margin-bottom: 5px;
         transition: transform 0.3s;
     }
@@ -380,19 +387,22 @@ canvas#globeCanvas {
 
     /* 3. Zoom Controls Repositioning */
     .zoom-controls {
-        bottom: 5rem; /* Move up to clear the collapsed panel */
+        bottom: 5rem;
+        /* Move up to clear the collapsed panel */
         right: 1.5rem;
     }
 
     /* 4. Tooltip & Instructions */
     .artist-tooltip {
-        transform: translate(-50%, -130%); /* Move higher on mobile */
+        transform: translate(-50%, -130%);
+        /* Move higher on mobile */
         pointer-events: none;
         width: 250px;
     }
-    
+
     .globe-instruction {
-        display: none; /* Hide instructions on small screens */
+        display: none;
+        /* Hide instructions on small screens */
     }
 }
 
@@ -400,8 +410,24 @@ canvas#globeCanvas {
    LARGE SCREENS (4K)
    ========================================= */
 @media (min-width: 2000px) {
-    .globe-ui { width: 500px; top: 150px; }
-    .search-input { padding: 1.2rem 2rem; font-size: 1.2rem; }
-    .side-panel { width: 350px; bottom: 4rem; left: 4rem; }
-    .side-panel li { font-size: 1rem; padding: 1rem; }
+    .globe-ui {
+        width: 500px;
+        top: 150px;
+    }
+
+    .search-input {
+        padding: 1.2rem 2rem;
+        font-size: 1.2rem;
+    }
+
+    .side-panel {
+        width: 350px;
+        bottom: 4rem;
+        left: 4rem;
+    }
+
+    .side-panel li {
+        font-size: 1rem;
+        padding: 1rem;
+    }
 }

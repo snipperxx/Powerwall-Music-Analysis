@@ -1,6 +1,26 @@
-version: '0.1'
+version: '3.8'
 
 services:
+  backend:
+    container_name: iama-backend
+    build:
+      context: ./backend # 指向 backend 文件夹
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000" # 假设后端运行在 8000 端口，请根据你的 main.py 确认
+    volumes:
+      - ./backend:/app # 挂载代码，方便修改后热更新
+    networks:
+      - app-network
+    # 加载 backend/.env 文件里的环境变量 (推荐做法)
+    env_file:
+      - ./backend/.env
+    restart: unless-stopped
+    environment:
+      - PYTHONUNBUFFERED=1
+      - FLASK_APP=main.py
+      - FLASK_RUN_PORT=8000
+      - FLASK_DEBUG=1
   frontend:
     build:
       context: ./frontend
