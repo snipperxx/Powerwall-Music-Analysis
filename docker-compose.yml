@@ -18,9 +18,12 @@ services:
     restart: unless-stopped
     environment:
       - PYTHONUNBUFFERED=1
-      - FLASK_APP=main.py
-      - FLASK_RUN_PORT=8000
-      - FLASK_DEBUG=1
+      - SECRET_KEY=iamasecretkeyapwvr2526ev1adminaskdlfjaewwfejkafnkwnvfawejga
+      - DB_URL=https://db.apwvr2526.dbvis.de/query
+      - DB_USER=group2
+      - DB_PASS=aeb2Eev1
+      - ADMIN_USER=admin
+      - ADMIN_PASS=apwvr2526ev1
   frontend:
     build:
       context: ./frontend
@@ -38,6 +41,10 @@ services:
       - ADMIN_USER=admin
       - ADMIN_PASS=apwvr2526ev1
       - PORT=3000
+      - PYTHONUNBUFFERED=1
+      - FLASK_APP=main.py
+      - FLASK_RUN_PORT=8000
+      - FLASK_DEBUG=1
     networks:
       - app-network
     restart: unless-stopped
