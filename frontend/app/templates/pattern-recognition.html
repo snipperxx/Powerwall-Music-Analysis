@@ -3,102 +3,330 @@
 {% block title %}pattern recognition - iama{% endblock %}
 
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/pattern-recognition.css') }}">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<style>
+    /* === 基础变量 === */
+    :root {
+        --panel-bg: #0f0f0f;
+        --panel-border: rgba(255, 255, 255, 0.15);
+        --accent: #00ff88;
+        --text-muted: #888;
+        --track-bg: #000;
+    }
+
+    .app-container {
+        padding: 20px;
+        height: calc(100vh - 80px);
+        background-color: #050505;
+        color: #eee;
+        font-family: 'IBM Plex Mono', monospace;
+        overflow: hidden;
+    }
+
+    .main-grid {
+        display: grid;
+        grid-template-columns: 350px 1fr;
+        gap: 20px;
+        height: 100%;
+    }
+
+    /* === 面板样式 === */
+    .panel {
+        background: var(--panel-bg);
+        border: 1px solid var(--panel-border);
+        border-radius: 6px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .panel-header {
+        padding: 12px 15px;
+        background: rgba(255, 255, 255, 0.03);
+        border-bottom: 1px solid var(--panel-border);
+        font-weight: 600;
+        font-size: 13px;
+        text-transform: uppercase;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #ccc;
+    }
+
+    .panel-body {
+        padding: 15px;
+        flex: 1;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* === 左侧控件 === */
+    .input-group { display: flex; gap: 8px; margin-bottom: 15px; }
+    .form-control, .form-select {
+        background: #1a1a1a; border: 1px solid #444; color: white;
+        padding: 8px; border-radius: 4px; width: 100%; font-size: 12px;
+    }
+    .form-control:focus { outline: none; border-color: var(--accent); }
+
+    .btn-primary {
+        background: #333; border: 1px solid #555; color: white;
+        padding: 8px 16px; border-radius: 4px; cursor: pointer; transition: 0.2s;
+    }
+    .btn-primary:hover { background: #444; border-color: #777; }
+
+    #searchResult {
+        flex: 1; overflow-y: auto;
+        border: 1px solid #333; border-radius: 4px;
+        margin-bottom: 10px; background: #080808;
+    }
+    .list-item {
+        padding: 10px; border-bottom: 1px solid #222; cursor: pointer;
+        display: flex; justify-content: space-between; align-items: center;
+    }
+    .list-item:hover { background: #1a1a1a; color: var(--accent); }
+    .item-title { font-weight: bold; font-size: 12px; }
+    .item-subtitle { font-size: 10px; color: var(--text-muted); }
+
+    /* === 槽位与控制 === */
+    .slots-container { display: flex; gap: 15px; margin-bottom: 15px; }
+    .slot-card {
+        flex: 1;
+        background: #151515;
+        border: 1px dashed #444;
+        border-radius: 4px;
+        padding: 10px;
+        text-align: center;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    .slot-card.active { border-color: var(--accent); background: rgba(0, 255, 136, 0.05); }
+    .slot-card.filled { border-style: solid; border-color: #666; background: #222; }
+
+    .slot-label { font-size: 9px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; }
+    .slot-content-title { font-weight: bold; font-size: 12px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .controls-row { display: flex; gap: 15px; align-items: flex-end; margin-bottom: 10px; }
+    .btn-action {
+        background: var(--accent); color: #000; font-weight: bold; border: none;
+        width: 100%; padding: 10px; border-radius: 4px; cursor: pointer;
+        text-transform: uppercase; font-size: 12px;
+    }
+    .btn-action:disabled { background: #333; color: #666; cursor: not-allowed; }
+
+    /* === 可视化轨道 === */
+    .track-wrapper {
+        position: relative;
+        background: var(--track-bg);
+        border: 1px solid #333;
+        border-radius: 4px;
+        margin-bottom: 15px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .track-scroll-area {
+        overflow-x: auto;
+        overflow-y: hidden;
+        position: relative;
+        scrollbar-width: thin;
+        scrollbar-color: #444 #111;
+    }
+    .track-scroll-area::-webkit-scrollbar { height: 8px; }
+    .track-scroll-area::-webkit-scrollbar-track { background: #111; }
+    .track-scroll-area::-webkit-scrollbar-thumb { background: #444; border-radius: 4px; }
+
+    .track-canvas {
+        height: 120px;
+        position: relative;
+    }
+
+    /* 时间轴 */
+    .time-ruler {
+        height: 20px;
+        background: #111;
+        border-top: 1px solid #333;
+        position: relative;
+        width: 100%;
+        pointer-events: none;
+    }
+    .ruler-tick {
+        position: absolute; bottom: 0; width: 1px; height: 5px; background: #666;
+    }
+    .ruler-label {
+        position: absolute; bottom: 6px; font-size: 9px; color: #666; transform: translateX(-50%);
+    }
+
+    /* Segment */
+    .seg-block {
+        position: absolute;
+        bottom: 0;
+        min-width: 2px;
+        background-color: #555;
+        border-left: 1px solid rgba(0,0,0,0.3);
+        opacity: 0.85;
+        cursor: pointer;
+        transition: opacity 0.1s, height 0.2s;
+    }
+    .seg-block:hover { opacity: 1.0; z-index: 10; border: 1px solid white; }
+    .seg-block.highlight-active {
+        background-color: #fff !important;
+        box-shadow: 0 0 15px rgba(255, 255, 255, 0.8);
+        z-index: 100;
+        border: 1px solid white;
+    }
+
+    /* 匹配列表 */
+    .match-list-container {
+        border-top: 1px solid #333;
+        padding-top: 15px;
+        margin-top: 10px;
+    }
+    .match-list-header {
+        font-size: 11px; font-weight: bold; color: #888; margin-bottom: 10px; text-transform: uppercase;
+    }
+
+    .match-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #151515;
+        border: 1px solid #333;
+        padding: 8px 12px;
+        margin-bottom: 8px;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    .match-item:hover { border-color: var(--accent); background: #1a1a1a; }
+
+    .match-details { font-size: 11px; color: #aaa; font-family: monospace; }
+    .match-score { font-size: 14px; font-weight: bold; color: var(--accent); }
+    .badge-seg { background: #333; padding: 2px 4px; border-radius: 3px; font-size: 10px; color: #ccc; margin-left: 5px; }
+
+    /* Modal */
+    .modal-content { background: #1a1a1a; border: 1px solid #444; color: #eee; }
+    .modal-header { border-bottom: 1px solid #333; padding: 10px 15px; }
+    .bar-chart { display: flex; align-items: flex-end; height: 120px; gap: 2px; margin-top: 10px; background: #111; padding: 5px; border-radius: 4px; }
+    .bar-col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; }
+    .bar-val { width: 100%; background: var(--accent); min-height: 1px; transition: height 0.3s; opacity: 0.8; }
+    .bar-label { font-size: 8px; text-align: center; color: #666; margin-top: 2px; }
+</style>
 
 <div class="app-container">
     <div class="main-grid">
-        <!-- LEFT PANEL: SEARCH -->
+        <!-- LEFT PANEL -->
         <div class="panel">
             <div class="panel-header">
-                <span>Search Database</span>
-                <span class="logo-icon">🔍</span>
+                <span>Database Search</span>
+                <span>🔍</span>
             </div>
             <div class="panel-body">
                 <div class="input-group">
-                    <select id="searchMode" class="form-select">
+                    <select id="searchMode" class="form-select" style="width: 80px;">
                         <option value="song">Title</option>
                         <option value="artist">Artist</option>
                     </select>
-                    <input type="text" id="searchInput" class="form-control" placeholder="Keywords...">
+                    <input type="text" id="searchInput" class="form-control" placeholder="Search keywords...">
                 </div>
-                <button class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;" onclick="doSearch()">
-                    Search
-                </button>
+                <button class="btn-primary" style="width: 100%;" onclick="doSearch()">Search Database</button>
 
-                <div id="searchResult" class="list-group" style="max-height: 400px; overflow-y: auto;">
-                    <div class="text-center text-muted mt-2">Results will appear here.</div>
+                <div id="searchResult" style="margin-top: 15px;">
+                    <div style="text-align: center; padding: 20px; color: #666;">Results will appear here</div>
                 </div>
 
-                <div class="controls-row"
-                    style="justify-content: space-between; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--panel-border);">
-                    <button class="btn btn-sm" onclick="changePage(-1)">«</button>
-                    <span class="text-muted small" id="pageIndicator" style="align-self: center;">Page 1</span>
-                    <button class="btn btn-sm" onclick="changePage(1)">»</button>
+                <div style="display: flex; justify-content: space-between; margin-top: auto; padding-top: 10px; border-top: 1px solid #333;">
+                    <button class="btn-primary" style="padding: 2px 10px;" onclick="changePage(-1)">«</button>
+                    <span id="pageIndicator" style="font-size: 11px; color: #888; align-self: center;">Page 1</span>
+                    <button class="btn-primary" style="padding: 2px 10px;" onclick="changePage(1)">»</button>
                 </div>
             </div>
         </div>
 
-        <!-- RIGHT PANEL: COMPARATOR -->
+        <!-- RIGHT PANEL -->
         <div class="panel">
             <div class="panel-header">
-                <span>Comparator Deck</span>
-                <button class="btn btn-sm btn-danger" onclick="clearSlots()">Clear All</button>
+                <span>Comparison Deck</span>
+                <button class="btn-primary" style="padding: 2px 8px; font-size: 10px; background: #a33; border:none;" onclick="clearSlots()">RESET</button>
             </div>
             <div class="panel-body">
+
                 <div class="slots-container">
-                    <div id="slotA" class="slot-card">
-                        <div class="slot-label">Track A</div>
-                        <div class="content">
-                            <span class="text-muted">Not Selected</span>
-                        </div>
+                    <div id="slotA" class="slot-card active" onclick="selectSlot('A')">
+                        <div class="slot-label">TRACK A</div>
+                        <div class="content"><span style="color:#666;">Empty</span></div>
                     </div>
-                    <div id="slotB" class="slot-card">
-                        <div class="slot-label">Track B</div>
-                        <div class="content">
-                            <span class="text-muted">Not Selected</span>
-                        </div>
+                    <div id="slotB" class="slot-card" onclick="selectSlot('B')">
+                        <div class="slot-label">TRACK B</div>
+                        <div class="content"><span style="color:#666;">Empty</span></div>
                     </div>
                 </div>
 
                 <div class="controls-row">
                     <div style="flex: 1;">
-                        <label for="minMatchLen" class="form-label">Min Consecutive Segments</label>
-                        <input type="number" id="minMatchLen" class="form-control" value="2" min="1" max="20">
+                        <label style="font-size: 10px; color: #888; text-transform: uppercase;">Min Segments</label>
+                        <input type="number" id="minMatchLen" class="form-control" value="4" min="2" max="20">
                     </div>
                     <div style="flex: 2;">
-                        <label class="form-label">&nbsp;</label>
-                        <button id="compareBtn" class="btn btn-primary" style="width: 100%;" onclick="runCompare()"
-                            disabled>
-                            Start Comparison
-                        </button>
+                        <label style="font-size: 10px; visibility: hidden;">Action</label>
+                        <button id="compareBtn" class="btn-action" onclick="runCompare()" disabled>START ANALYSIS</button>
                     </div>
                 </div>
-                <div id="errorMsg" class="text-danger mt-2 text-center small"></div>
+                <div id="statusMsg" style="color: #ff4444; font-size: 11px; text-align: center; margin-bottom: 10px;"></div>
 
-                <!-- RESULTS AREA -->
-                <div id="resultArea"
-                    style="display: none; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--panel-border);">
-                    <div class="mb-4">
-                        <div class="controls-row" style="margin-bottom: 0.5rem; justify-content: space-between;">
-                            <strong>Track A</strong>
-                            <small class="text-muted" id="labelA"></small>
+                <div id="resultArea" style="display: none;">
+
+                    <!-- Track A -->
+                    <div style="margin-bottom: 5px; font-size: 11px; color: #ccc; display: flex; justify-content: space-between;">
+                        <strong>TRACK A</strong><span id="labelA" style="color:#888;"></span>
+                    </div>
+                    <div class="track-wrapper">
+                        <div class="track-scroll-area">
+                            <div class="track-canvas" id="trackA_viz"></div>
+                            <div class="time-ruler" id="trackA_ruler"></div>
                         </div>
-                        <div class="track-viz-container" id="trackA_viz"></div>
                     </div>
 
-                    <div class="mb-4">
-                        <div class="controls-row" style="margin-bottom: 0.5rem; justify-content: space-between;">
-                            <strong>Track B</strong>
-                            <small class="text-muted" id="labelB"></small>
+                    <!-- Track B -->
+                    <div style="margin-bottom: 5px; font-size: 11px; color: #ccc; display: flex; justify-content: space-between;">
+                        <strong>TRACK B</strong><span id="labelB" style="color:#888;"></span>
+                    </div>
+                    <div class="track-wrapper">
+                        <div class="track-scroll-area">
+                            <div class="track-canvas" id="trackB_viz"></div>
+                            <div class="time-ruler" id="trackB_ruler"></div>
                         </div>
-                        <div class="track-viz-container" id="trackB_viz"></div>
                     </div>
 
-                    <h3 class="item-title"
-                        style="margin-bottom: 1rem; border-bottom: 1px solid var(--panel-border); padding-bottom: 0.5rem;">
-                        Continuous Matches</h3>
-                    <div class="match-grid" id="matchList"></div>
+                    <!-- Matches -->
+                    <div class="match-list-container">
+                        <div class="match-list-header">Detected Patterns (Top 10)</div>
+                        <div id="matchList"></div>
+                    </div>
                 </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="segModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">SEGMENT DETAILS</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div style="font-family: monospace; font-size: 12px; margin-bottom: 10px; color: #ccc;">
+                    ID: <span id="mId" style="color: var(--accent);">#</span> |
+                    Start: <span id="mStart"></span> |
+                    Dur: <span id="mDur"></span>
+                </div>
+                <div id="mChart" class="bar-chart"></div>
             </div>
         </div>
     </div>
@@ -108,56 +336,12 @@
     const API_BASE = 'http://localhost:8000';
     let currentPage = 1;
     let selection = { a: null, b: null };
+    let currentSlot = 'A';
 
-    // --- Search Logic ---
-    async function doSearch() {
-        const mode = document.getElementById('searchMode').value;
-        const query = document.getElementById('searchInput').value;
-        const div = document.getElementById('searchResult');
-        div.innerHTML = '<div class="text-center text-muted mt-2">Searching...</div>';
-        document.getElementById('pageIndicator').innerText = `Page ${currentPage}`;
-
-        try {
-            const res = await fetch(`${API_BASE}/api/search?mode=${mode}&query=${encodeURIComponent(query)}&page=${currentPage}`);
-            const data = await res.json();
-            div.innerHTML = '';
-
-            if (!data.length) {
-                div.innerHTML = '<div class="text-center text-muted mt-2">No results.</div>';
-                return;
-            }
-
-            data.forEach(item => {
-                const safeTitle = (item.track_name || 'Unknown').replace(/'/g, "&apos;");
-                const safeArtist = (item.artists || 'Unknown').replace(/'/g, "&apos;");
-
-                div.innerHTML += `
-                    <div class="list-item" onclick="selectTrack('${item.track_id}', '${safeTitle}', '${safeArtist}')">
-                        <div class="list-item-content">
-                            <div class="item-title">${item.track_name}</div>
-                            <div class="item-subtitle">${item.artists}</div>
-                        </div>
-                        <button class="btn btn-sm">Select</button>
-                    </div>`;
-            });
-        } catch (e) {
-            div.innerHTML = '<div class="text-danger text-center mt-2">Connection Error</div>';
-        }
-    }
-
-    function changePage(delta) {
-        if (currentPage + delta < 1) return;
-        currentPage += delta;
-        doSearch();
-    }
-
-    // --- Slot Logic ---
-    function selectTrack(id, title, artist) {
-        const t = { id, title, artist };
-        if (!selection.a) selection.a = t;
-        else if (!selection.b) selection.b = t;
-        else selection.b = t; // overwrite B if both full
-        updateSlotUI();
+    function selectSlot(slot) {
+        currentSlot = slot;
+        document.querySelectorAll('.slot-card').forEach(el => el.classList.remove('active'));
+        document.getElementById(`slot${slot}`).classList.add('active');
     }
 
     function clearSlots() {
@@ -178,102 +362,146 @@
             el.classList.add('filled');
             el.querySelector('.content').innerHTML = `
                 <div class="slot-content-title">${data.title}</div>
-                <div class="slot-content-artist">${data.artist}</div>
-                <div class="slot-content-id">${data.id}</div>`;
+                <div class="slot-content-artist">${data.artist}</div>`;
         } else {
             el.classList.remove('filled');
-            el.querySelector('.content').innerHTML = '<span class="text-muted">Not Selected</span>';
+            el.querySelector('.content').innerHTML = '<span style="color:#666;">Empty</span>';
         }
     }
 
-    // --- Compare Logic ---
-    async function runCompare() {
-        if (!selection.a || !selection.b) return;
-
-        const minLen = document.getElementById('minMatchLen').value;
-        const btn = document.getElementById('compareBtn');
-
-        document.getElementById('errorMsg').innerText = '';
-        document.getElementById('resultArea').style.display = 'none';
-        btn.disabled = true; btn.innerText = 'Analyzing...';
+    async function doSearch() {
+        const mode = document.getElementById('searchMode').value;
+        const query = document.getElementById('searchInput').value;
+        const div = document.getElementById('searchResult');
+        div.innerHTML = '<div style="text-align:center; padding:20px; color:#666;">Searching...</div>';
 
         try {
-            const resp = await fetch(`${API_BASE}/api/compare`, {
+            const res = await fetch(`${API_BASE}/api/search?mode=${mode}&query=${encodeURIComponent(query)}&page=${currentPage}`);
+            const data = await res.json();
+            div.innerHTML = '';
+
+            if(!data.length) { div.innerHTML = '<div style="text-align:center; padding:20px;">No results</div>'; return; }
+
+            data.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'list-item';
+                el.innerHTML = `<div><div class="item-title">${item.track_name}</div><div class="item-subtitle">${item.artists}</div></div><button class="btn-primary" style="padding:2px 8px; font-size:10px;">Select</button>`;
+                el.onclick = () => {
+                    const t = { id: item.track_id, title: item.track_name, artist: item.artists };
+                    if(currentSlot === 'A') { selection.a = t; selectSlot('B'); } else { selection.b = t; }
+                    updateSlotUI();
+                };
+                div.appendChild(el);
+            });
+        } catch(e) { div.innerHTML = '<div style="text-align:center; color:red;">API Error (Port 8000)</div>'; }
+    }
+
+    function changePage(d) {
+        if (currentPage + d < 1) return;
+        currentPage += d;
+        doSearch();
+    }
+
+    async function runCompare() {
+        if(!selection.a || !selection.b) return;
+        const btn = document.getElementById('compareBtn');
+        btn.disabled = true; btn.innerText = 'PROCESSING...';
+
+        try {
+            const res = await fetch(`${API_BASE}/api/compare`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({
                     id_a: selection.a.id,
                     id_b: selection.b.id,
-                    min_len: parseInt(minLen) || 1
+                    match_len: document.getElementById('minMatchLen').value
                 })
             });
+            const data = await res.json();
+            if(!res.ok) throw new Error(data.error);
 
-            const data = await resp.json();
-            if (!resp.ok) throw new Error(data.error || 'Server Error');
+            document.getElementById('resultArea').style.display = 'block';
+            document.getElementById('labelA').innerText = selection.a.title;
+            document.getElementById('labelB').innerText = selection.b.title;
 
-            renderTrack('trackA_viz', data.track_a, 'segA');
-            renderTrack('trackB_viz', data.track_b, 'segB');
+            renderTrack('trackA_viz', 'trackA_ruler', data.track_a, 'segA');
+            renderTrack('trackB_viz', 'trackB_ruler', data.track_b, 'segB');
             renderMatches(data.matches);
 
-            document.getElementById('labelA').innerText = `${selection.a.title}`;
-            document.getElementById('labelB').innerText = `${selection.b.title}`;
-            document.getElementById('resultArea').style.display = 'block';
-
-        } catch (e) {
-            document.getElementById('errorMsg').innerText = e.message;
+        } catch(e) {
+            document.getElementById('statusMsg').innerText = e.message;
         } finally {
-            btn.disabled = false; btn.innerText = 'Start Comparison';
+            btn.disabled = false; btn.innerText = 'START ANALYSIS';
         }
     }
 
-    function renderTrack(containerId, segments, idPrefix) {
-        const container = document.getElementById(containerId);
-        container.innerHTML = '';
-        const PIXELS_PER_SEC = 40;
+    function renderTrack(vizId, rulerId, segments, idPrefix) {
+        const container = document.getElementById(vizId);
+        const ruler = document.getElementById(rulerId);
+        container.innerHTML = ''; ruler.innerHTML = '';
 
-        segments.forEach(seg => {
+        const PIXELS_PER_SEC = 50;
+        let maxW = 0;
+
+        let minH = 1.0, maxH = 0.0;
+        segments.forEach(s => {
+            let h = s.height_val !== undefined ? s.height_val : 0.5;
+            if(h < minH) minH = h;
+            if(h > maxH) maxH = h;
+        });
+        if(maxH - minH < 0.1) { minH = 0; maxH = 1; }
+
+        segments.forEach((seg, i) => {
+            const dur = seg.duration;
+            const start = seg.start;
+
+            let width = dur * PIXELS_PER_SEC;
+            let isError = false;
+
+            if (width <= 0) { width = 2; isError = true; }
+            else { width = Math.max(width, 3); }
+
+            const left = start * PIXELS_PER_SEC;
+
+            let hRaw = seg.height_val !== undefined ? seg.height_val : 0.5;
+            let hNorm = (hRaw - minH) / (maxH - minH);
+            let hPct = (hNorm * 80) + 20;
+
             const el = document.createElement('div');
-            el.className = 'seg-block';
-            el.id = `${idPrefix}_${seg.id}`;
-            el.style.backgroundColor = seg.color;
-            el.style.width = Math.max(seg.duration * PIXELS_PER_SEC, 3) + 'px';
-            el.style.height = (seg.height * 100) + '%';
-            el.title = `Seg #${seg.id} (${seg.start.toFixed(1)}s)`;
+            el.className = isError ? 'seg-block error-seg' : 'seg-block';
+            el.id = `${idPrefix}_${i}`;
+            el.style.left = `${left}px`;
+            el.style.width = `${width}px`;
+            el.style.height = `${hPct}%`;
+
+            if(isError) {
+                el.style.backgroundColor = '#ff0000';
+            } else {
+                const c = seg.color || [0.5,0.5,0.5];
+                el.style.backgroundColor = `rgb(${c[0]*255},${c[1]*255},${c[2]*255})`;
+            }
+
+            el.onclick = () => showModal(seg, i);
             container.appendChild(el);
-        });
-    }
 
-    function renderMatches(matches) {
-        const container = document.getElementById('matchList');
-        container.innerHTML = '';
-        if (matches.length === 0) {
-            container.innerHTML = '<div class="text-muted p-3">No continuous matches found with current threshold.</div>';
-            return;
+            if(left+width > maxW) maxW = left+width;
+        });
+
+        container.style.width = maxW + 50 + 'px';
+        ruler.style.width = maxW + 50 + 'px';
+
+        const totalT = segments[segments.length-1].start + 5;
+        for(let t=0; t<=totalT; t+=5) {
+            const pos = t * PIXELS_PER_SEC;
+            const tick = document.createElement('div');
+            tick.className = 'ruler-tick';
+            tick.style.left = `${pos}px`;
+            const lbl = document.createElement('div');
+            lbl.className = 'ruler-label';
+            lbl.style.left = `${pos}px`;
+            lbl.innerText = formatTime(t);
+            ruler.appendChild(tick); ruler.appendChild(lbl);
         }
-
-        matches.forEach((m, idx) => {
-            const textA = m.length > 1 ? `#${m.seg_a}-${m.seg_a + m.length - 1}` : `#${m.seg_a}`;
-            const textB = m.length > 1 ? `#${m.seg_b}-${m.seg_b + m.length - 1}` : `#${m.seg_b}`;
-
-            const score = Math.round(m.score); // Ensure round number
-
-            const card = document.createElement('div');
-            card.className = 'match-card';
-            card.onclick = () => highlightSegs(m.seg_a, m.seg_b, m.length);
-            card.onmouseout = () => removeHighlight();
-
-            card.innerHTML = `
-                <div class="match-info">
-                    <strong>Match #${idx + 1}</strong> <span class="badge">${m.length} Segments</span>
-                    <div class="match-details">
-                        A: ${textA} (${formatTime(m.time_a)}) <br>
-                        B: ${textB} (${formatTime(m.time_b)})
-                    </div>
-                </div>
-                <div class="match-score">${score}%</div>
-            `;
-            container.appendChild(card);
-        });
     }
 
     function formatTime(sec) {
@@ -282,39 +510,81 @@
         return `${m}:${s}`;
     }
 
-    function highlightSegs(startA, startB, length) {
-        length = length || 1;
-        // First remove any existing highlights to be safe
-        removeHighlight();
+    function renderMatches(matches) {
+        const box = document.getElementById('matchList');
+        box.innerHTML = '';
+        if(!matches.length) { box.innerHTML = '<div style="color:#666; font-size:12px;">No matches detected.</div>'; return; }
 
-        for (let i = 0; i < length; i++) {
-            const idA = startA + i;
-            const idB = startB + i;
+        // Top 10 only
+        matches.slice(0, 10).forEach((m, i) => {
+            const el = document.createElement('div');
+            el.className = 'match-item';
 
-            const elA = document.getElementById(`segA_${idA}`);
-            const elB = document.getElementById(`segB_${idB}`);
+            // Format times
+            const tA = m.time_a !== undefined ? formatTime(m.time_a) : 'N/A';
+            const tB = m.time_b !== undefined ? formatTime(m.time_b) : 'N/A';
 
-            if (elA) {
-                elA.classList.add('highlight-active');
-                if (i === 0) elA.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+            // Calculate ID ranges
+            const endA = m.start_a + m.length - 1;
+            const endB = m.start_b + m.length - 1;
+
+            el.innerHTML = `
+                <div class="match-details">
+                    <div style="color:white; font-weight:bold; margin-bottom:2px;">MATCH #${i+1} <span class="badge-seg">${m.length} Segs</span></div>
+                    <div>A: #${m.start_a}-${endA} (${tA})</div>
+                    <div>B: #${m.start_b}-${endB} (${tB})</div>
+                </div>
+                <div class="match-score">${Math.round(m.score*100)}%</div>
+            `;
+            el.onclick = () => highlight(m.start_a, m.start_b, m.length);
+            box.appendChild(el);
+        });
+    }
+
+    function highlight(startA, startB, len) {
+        document.querySelectorAll('.highlight-active').forEach(e => e.classList.remove('highlight-active'));
+
+        for(let i=0; i<len; i++) {
+            const a = document.getElementById(`segA_${startA+i}`);
+            const b = document.getElementById(`segB_${startB+i}`);
+
+            if(a) {
+                a.classList.add('highlight-active');
+                if(i===0) a.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'});
             }
-            if (elB) {
-                elB.classList.add('highlight-active');
-                if (i === 0) elB.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+            if(b) {
+                b.classList.add('highlight-active');
+                if(i===0) b.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'});
             }
         }
     }
 
-    function removeHighlight() {
-        document.querySelectorAll('.highlight-active').forEach(el => el.classList.remove('highlight-active'));
+    // Modal
+    const modal = new bootstrap.Modal(document.getElementById('segModal'));
+
+    function showModal(seg, id) {
+        document.getElementById('mId').innerText = `#${id}`;
+        document.getElementById('mStart').innerText = seg.start.toFixed(2) + 's';
+        document.getElementById('mDur').innerText = seg.duration.toFixed(2) + 's';
+
+        const chart = document.getElementById('mChart');
+        chart.innerHTML = '';
+        const pitches = seg.pitches || [];
+        const labels = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+
+        labels.forEach((l, i) => {
+            const val = pitches[i] || 0;
+            const col = document.createElement('div');
+            col.className = 'bar-col';
+            col.innerHTML = `<div class="bar-val" style="height:${val*100}%"></div><div class="bar-label">${l}</div>`;
+            chart.appendChild(col);
+        });
+
+        modal.show();
     }
 
-    // Auto-load simplified initial state
     document.addEventListener('DOMContentLoaded', () => {
         doSearch();
     });
 </script>
-{% endblock %}
-
-{% block footer %}
 {% endblock %}

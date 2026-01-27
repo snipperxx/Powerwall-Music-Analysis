@@ -6,6 +6,7 @@ from app.services.compare import process_comparison
 
 bp = Blueprint('reco', __name__)
 
+
 # 推荐引擎将在首次使用时自动初始化 (Lazy Loading)
 # 这样可以避免启动时因数据库问题导致整个服务无法启动
 
@@ -36,27 +37,32 @@ def examples():
 
 # === 2. 获取当前历史 (Session) ===
 @bp.route('/api/history')
-def history():
-    temp_ids = session.get('temp_history', [])
-    # 这一步依赖 music.py 的 get_titles_by_ids，必须修复 music.py 才能显示名字
-    data = rec_service.get_history_details(temp_ids)
-    return jsonify(data)
+def get_history():
+    # 从 Session 中获取历史 ID 列表
+    history_ids = session.get('temp_history', [])
+
+    # 转换为详细信息
+    results = rec_service.get_history_details(history_ids)
+    return jsonify(results)
 
 
-# === 3. 添加歌曲 ===
-@bp.route('/api/save', methods=['POST'])
-def save():
-    data = request.get_json()  # 兼容性写法
-    if not data: return jsonify({'status': 'error', 'msg': 'No data'})
-
+# === 3. 添加到历史 ===
+@bp.route('/api/history/add', methods=['POST'])
+def add_to_history():
+    data = request.get_json()
     song_id = data.get('song_id')
-    if not song_id: return jsonify({'status': 'error'})
 
-    if 'temp_history' not in session: session['temp_history'] = []
-    current = session['temp_history']
-
-    if song_id not in current:
+    if song_id:
+        current = session.get('temp_history', [])
+        # 避免重复并保持顺序 (最近的在最后)
+        if song_id in current:
+            current.remove(song_id)
         current.append(song_id)
+
+        # 限制历史长度 (例如最近 50 首)
+        if len(current) > 50:
+            current = current[-50:]
+
         session['temp_history'] = current
         session.modified = True
 
@@ -78,6 +84,7 @@ def clear():
     return jsonify({'status': 'success'})
 
 
+# === 6. 音乐片段对比 (Core) ===
 @bp.route('/api/compare', methods=['POST'])
 def api_compare_songs():
     try:
@@ -85,23 +92,32 @@ def api_compare_songs():
         id_a = data.get('id_a', '').strip()
         id_b = data.get('id_b', '').strip()
 
-        print(f"[Compare] Request received: id_a={id_a}, id_b={id_b}")
+        # 🔥 获取匹配长度参数，默认为 4
+        try:
+            match_len = int(data.get('match_len', 4))
+            if match_len < 1: match_len = 1
+            if match_len > 20: match_len = 20  # 限制最大长度防止性能问题
+        except:
+            match_len = 4
+
+        print(f"[Compare] Request received: id_a={id_a}, id_b={id_b}, match_len={match_len}")
 
         if not id_a or not id_b:
             print(f"[Compare] ERROR: Missing IDs")
             return jsonify({"error": "Missing Track IDs"}), 400
 
         print(f"[Compare] Processing comparison...")
-        result = process_comparison(id_a, id_b)
+
+        # 🔥 将 match_len 传给 process_comparison
+        # 假设 process_comparison 已经在 compare.py 中更新以接收此参数
+        result = process_comparison(id_a, id_b, match_len=match_len)
 
         if "error" in result:
             print(f"[Compare] ERROR: {result['error']}")
             return jsonify(result), 404
 
-        print(f"[Compare] SUCCESS: Found {len(result.get('track_a', []))} segments for track_a, {len(result.get('track_b', []))} for track_b")
         return jsonify(result)
+
     except Exception as e:
         print(f"[Compare] EXCEPTION: {e}")
-        import traceback
-        traceback.print_exc()
         return jsonify({"error": str(e)}), 500
