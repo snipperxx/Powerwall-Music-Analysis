@@ -237,7 +237,7 @@
     }
     .seg:hover { opacity: 1 !important; z-index: 100; transform: scaleY(1.1); transform-origin: bottom; }
 
-    /* 高亮特效 */
+    /* 🔥 高亮特效 - 边框模式 */
     .seg.highlight {
         border: 4px solid var(--accent) !important; /* 边框加粗 */
         box-shadow: 0 0 20px var(--accent);
@@ -245,11 +245,11 @@
         opacity: 1 !important;
     }
 
-    /* 闪光特效 */
-    .seg.flash { animation: flashAnim 0.6s ease-out forwards; }
-    @keyframes flashAnim {
-        0% { background-color: #fff !important; }
-        100% { background-color: inherit; }
+    /* 🔥 闪光特效 - 白色填充 */
+    .seg.flash {
+        background-color: #fff !important;
+        box-shadow: 0 0 40px #fff;
+        z-index: 60;
     }
 
     /* === Global Popover (悬浮详情 - 3x) === */
@@ -434,7 +434,6 @@
         box.innerHTML = 'Searching...';
 
         try {
-            // 🔥 Limit 100 (If backend supports it)
             const res = await fetch(`${API}/search?mode=${mode}&query=${encodeURIComponent(q)}&limit=100`);
             const data = await res.json();
             box.innerHTML = '';
@@ -523,14 +522,15 @@
         container.appendChild(row2.wrapper);
         container.appendChild(row3.wrapper);
 
-        const ZOOM = 60;
+        // 🔥 增大 Zoom: 120 (原来是 60)
+        const ZOOM = 120;
 
         let minH=1, maxH=0;
         segments.forEach(s => { let h = s.height_val??0.5; if(h<minH) minH=h; if(h>maxH) maxH=h; });
         if(maxH-minH < 0.1) { minH=0; maxH=1; }
 
         segments.forEach((s, idx) => {
-            const w = Math.max(s.duration * ZOOM, 6); // 最小宽度放大
+            const w = Math.max(s.duration * ZOOM, 6); // 最小宽度 6px
             const hRaw = s.height_val ?? 0.5;
             const hPct = ((hRaw - minH)/(maxH - minH) * 80) + 20;
 
@@ -609,7 +609,8 @@
         const timeline = document.createElement('div');
         timeline.className = 'timeline';
 
-        const ZOOM = 60;
+        // ZOOM 120
+        const ZOOM = 120;
         for(let t=tStart; t<=tEnd; t+=5) {
             const localT = t - tStart;
             const pos = localT * ZOOM;
@@ -644,8 +645,9 @@
             `;
 
             el.onclick = () => {
-                el.classList.add('flashing');
-                setTimeout(() => el.classList.remove('flashing'), 500);
+                // Flash Effect on Click
+                // We add the class, let CSS animation run, then remove it
+                // Logic is handled in highlightMatch -> DOM traversal
                 highlightMatch(m.start_a, m.start_b, m.length, el);
             };
             strip.appendChild(el);
@@ -662,14 +664,21 @@
             const b = document.getElementById(`segB_${sB+i}`);
 
             if(a) {
-                a.classList.add('highlight');
+                a.classList.add('highlight'); // Permanent Border
+                a.classList.add('flash');     // Temp White Flash
                 if(i===0) a.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'});
             }
             if(b) {
                 b.classList.add('highlight');
+                b.classList.add('flash');
                 if(i===0) b.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'});
             }
         }
+
+        // Remove flash class after 500ms so it can be re-triggered
+        setTimeout(() => {
+            document.querySelectorAll('.seg.flash').forEach(s => s.classList.remove('flash'));
+        }, 500);
     }
 
     document.addEventListener('click', (e) => {
