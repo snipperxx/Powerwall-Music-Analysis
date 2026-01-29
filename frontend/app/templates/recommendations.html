@@ -148,7 +148,7 @@
     // --- History Logic ---
     async function addSong(sid) {
         try {
-            const res = await fetch(`${API_BASE}/api/save`, {
+            const res = await fetch(`${API_BASE}/api/history/add`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ song_id: sid }),
