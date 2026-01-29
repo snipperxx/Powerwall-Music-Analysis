@@ -129,7 +129,7 @@ def fetch_all_triplets(limit=None):
 
     try:
         # Default sample size 10,000
-        SAMPLE_SIZE = int(os.environ.get('TRIPLET_SAMPLE_SIZE', 10000))
+        SAMPLE_SIZE = int(os.environ.get('TRIPLET_SAMPLE_SIZE', 1000000))
         print(f"🎲 [DataLoad] Sampling {SAMPLE_SIZE:,} rows from train_triplets (Total: ~48M)...")
 
         # SQL OPTIMIZATION: USING SAMPLE
