@@ -5,12 +5,17 @@ class IAMA {
     }
 
     init() {
-        this.initSmoothScroll();
+        // Only init smooth scroll if specifically required and libraries present.
+        // Index page handles its own Lenis instance inline.
+        // this.initSmoothScroll(); 
+
         this.setupEventListeners();
         this.initScrollEffects();
     }
 
     initSmoothScroll() {
+        if (typeof Lenis === 'undefined') return;
+
         this.lenis = new Lenis({
             duration: 1.5, // Slightly smoother
             easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -40,7 +45,7 @@ class IAMA {
         const hero = document.querySelector('.hero');
         const heroText = document.querySelector('.hero-main-text');
         const heroBg = document.querySelector('.hero-bg-text');
-        
+
         if (hero) {
             const progress = Math.min(1, scrollY / viewportHeight);
             heroText.style.transform = `translateY(${scrollY * 0.3}px) scale(${1 + progress * 0.2})`;
@@ -51,14 +56,14 @@ class IAMA {
         // 2. Horizontal Scroll Section Logic
         const hWrapper = document.querySelector('.horizontal-section-wrapper');
         const hContainer = document.querySelector('.horizontal-container');
-        
+
         if (hWrapper && hContainer && window.innerWidth > 768) {
             const rect = hWrapper.getBoundingClientRect();
             // Distance from top of viewport
             const offsetTop = rect.top;
             // Total scrollable distance (wrapper height - viewport height)
             const maxScroll = rect.height - viewportHeight;
-            
+
             // If section is in view (roughly)
             if (offsetTop <= 0 && Math.abs(offsetTop) < maxScroll) {
                 // Percentage scrolled within the wrapper
@@ -73,15 +78,15 @@ class IAMA {
         // 3. Clip Path Reveal Logic
         const clipSection = document.querySelector('.clip-feature');
         const clipBg = document.querySelector('.clip-bg');
-        
+
         if (clipSection && clipBg) {
             const rect = clipSection.getBoundingClientRect();
             const progress = 1 - (rect.top / viewportHeight);
-            
+
             if (progress > 0 && progress < 2) {
                 // inset(top right bottom left)
                 // We start at 10% and expand to 0% (full screen)
-                const insetVal = Math.max(0, 20 - (progress * 20)); 
+                const insetVal = Math.max(0, 20 - (progress * 20));
                 clipBg.style.clipPath = `inset(${insetVal}% ${insetVal}% ${insetVal}% ${insetVal}%)`;
             }
         }
@@ -91,7 +96,7 @@ class IAMA {
             const speed = parseFloat(el.dataset.scrollSpeed);
             const rect = el.parentElement.getBoundingClientRect();
             const distanceFromCenter = rect.top - (viewportHeight / 2);
-            
+
             // Apply transform if in view
             if (rect.top < viewportHeight && rect.bottom > 0) {
                 el.style.transform = `translateY(${distanceFromCenter * speed}px)`;
@@ -114,7 +119,7 @@ class IAMA {
 
     setupEventListeners() {
         const scrollIndicator = document.querySelector('.scroll-indicator');
-        if (scrollIndicator) {
+        if (scrollIndicator && this.lenis) {
             scrollIndicator.addEventListener('click', () => {
                 this.lenis.scrollTo('#genre-classification');
             });

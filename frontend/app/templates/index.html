@@ -1,170 +1,218 @@
 {% extends "base.html" %}
 
+{% block title %}iama - interactive atlas of music analytics{% endblock %}
+
 {% block content %}
-<!-- Global Texture -->
-<div class="grain-overlay"></div>
+<!-- New CSS for this page -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/index-new.css') }}">
 
-<!-- 0. Hero Section -->
-<section class="hero" data-scroll-section>
-    <div class="hero-bg-text" data-scroll-speed="0.5">IAMA</div>
-    <div class="container">
-        <div class="hero-content">
-            <div class="hero-main-text">
-                <h1 class="glitch-text">interactive atlas<br>of<br>music analytics</h1>
-            </div>
-            <div class="scroll-indicator">
-                <span>scroll to explore</span>
-                <div class="scroll-line"></div>
-            </div>
-        </div>
-    </div>
-</section>
+<!-- 3D Background Container -->
+<div id="canvas-container"></div>
 
-<!-- 1. Genre Classification (Sticky Scrollytelling) -->
-<section class="feature sticky-feature" id="genre-classification">
-    <div class="container sticky-container">
-        <div class="sticky-visual">
-            <div class="visual-placeholder" data-scale="major" data-sound="pureSine">
-                <div class="waveform"></div>
+<!-- Scroll Container (Lenis) -->
+<div id="main-scroll">
+
+    <!-- 0. Hero Section (Lenis Style Layout) -->
+    <section class="section section-center" id="hero">
+        <div class="hero-layout">
+            <div class="hero-center-content">
+                <h2 class="hero-subtitle">INTERACTIVE ATLAS<br>OF MUSIC ANALYTICS</h2>
             </div>
-            <div class="visual-label">01 / Classification</div>
-        </div>
-        <div class="scrolling-text">
-            <div class="text-block">
-                <a href="{{ url_for('main.feature', feature_name='genre-classification') }}">
-                    <h2>Genre Classification<br>from Audio Features</h2>
-                </a>
-                <p>
-                    Using audio features from the Million Song Dataset, we build a model to predict a song's genre based
-                    on its acoustic fingerprint. Machine learning meets musicology.
-                </p>
-                <div class="feature-tags">
-                    <span class="tag">Machine Learning</span>
-                    <span class="tag">Audio Analysis</span>
+
+            <div class="hero-footer">
+                <div class="scroll-trigger">
+                    <span>SCROLL TO EXPLORE</span>
+                    <div class="scroll-line"></div>
+                </div>
+
+                <div class="hero-description-block">
+                    <p>APWVR2526</p>
+                </div>
+
+                <div class="hero-actions">
+                    <a href="https://github.com/group-2/iama" target="_blank" class="hero-btn">GITHUB</a>
                 </div>
             </div>
         </div>
-    </div>
-</section>
+    </section>
 
-<!-- 2. Trends (Horizontal Scroll) -->
-<section class="horizontal-section-wrapper" id="trends">
-    <div class="sticky-wrapper">
-        <div class="horizontal-container">
-            <!-- Panel 1: Intro -->
-            <div class="h-panel intro-panel">
-                <div class="h-number">02</div>
-                <h2>Changes in<br>Song Trends</h2>
-                <p>Scroll to traverse the timeline &rarr;</p>
-            </div>
-            <!-- Panel 2: Visual -->
-            <div class="h-panel visual-panel">
-                <div class="visual-placeholder wide-visual" data-scale="minor" data-sound="chorusPad">
-                    <div class="trend-lines"></div>
-                </div>
-            </div>
-            <!-- Panel 3: Detail -->
-            <div class="h-panel detail-panel">
-                <div class="detail-content">
-                    <h3>Genre Evolution</h3>
-                    <p>Analyze and visualize change trends of songs in genres over time using the Million Song Dataset
-                        results.</p>
-                    <a href="{{ url_for('main.feature', feature_name='trends') }}" class="btn-link">Explore Trends</a>
-                </div>
-            </div>
+    <!-- 1. Genre Classification (Left) -->
+    <section class="section" id="genre-classification">
+        <div class="section-content">
+            <span class="section-number">01 / CLASSIFICATION</span>
+            <h2>Genre Classification</h2>
+            <p>
+                Navigating the high-dimensional subspace of our dataset.
+                We visualize 1M actual songs clustered by their acoustic features, creating a explorable galaxy of
+                sound.
+            </p>
+            <a href="{{ url_for('main.feature', feature_name='genre-classification') }}" class="btn">Enter Universe</a>
         </div>
-    </div>
-</section>
+    </section>
 
-<!-- 3. Choropleth Map (Clip Path Reveal) -->
-<section class="feature clip-feature" id="choropleth">
-    <div class="clip-bg">
-        <div class="visual-placeholder full-screen-visual" data-scale="pentatonic" data-sound="echoPluck">
-            <div class="map-dots"></div>
+    <!-- 2. Trends (Right) -> Visual: Green Globe/Matrix -->
+    <section class="section section-right" id="trends">
+        <div class="section-content">
+            <span class="section-number">02 / TRENDS</span>
+            <h2>Trends</h2>
+            <p>
+                Witness the global evolution of music.
+                Visualized as a connected network, tracking the rise and fall of genres across international borders.
+            </p>
+            <a href="{{ url_for('main.feature', feature_name='trends') }}" class="btn">View Timeline</a>
         </div>
-    </div>
-    <div class="container center-content">
-        <div class="content-overlay">
-            <div class="feature-number">03</div>
-            <a href="{{ url_for('main.feature', feature_name='choropleth') }}">
-                <h2>Choropleth Map:<br>Years & Country</h2>
-            </a>
-            <p>Using Spotify popular songs data, track country changes and the geographical spread of music through
-                time.</p>
+    </section>
+
+    <!-- 3. Map (Left) -> Visual: 3D Choropleth Globe -->
+    <section class="section section-left" id="choropleth">
+        <div class="section-content">
+            <span class="section-number">03 / GEOGRAPHY</span>
+            <h2>Map</h2>
+            <p>
+                A comprehensive choropleth globe.
+                Analyze streaming data density and popularity metrics across every country.
+            </p>
+            <a href="{{ url_for('main.feature', feature_name='choropleth') }}" class="btn">Explore Map</a>
         </div>
-    </div>
-</section>
+    </section>
 
-<!-- 4. Artist Network (Parallax Row Left) -->
-<section class="grid-features">
-    <div class="container">
-
-        <div class="feature-row" id="artist-network">
-            <div class="text-col" data-scroll-speed="0.1">
-                <div class="feature-number">04</div>
-                <a href="{{ url_for('main.feature', feature_name='artist-network') }}">
-                    <h2>Node Visualization<br>on World Map</h2>
-                </a>
-                <p>Using artist similarity data, we create a visualization of artist networks projected onto a world map
-                    to see global connections.</p>
-                <div class="feature-tags">
-                    <span class="tag">Network Analysis</span>
-                    <span class="tag">Similarity Data</span>
-                </div>
-            </div>
-            <div class="visual-col">
-                <div class="visual-placeholder square-visual" data-scale="phrygian" data-sound="rhodesFM">
-                    <div class="network-nodes"></div>
-                </div>
-            </div>
+    <!-- 4. Recommendations (Right) -> Visual: Users/Songs clouds -->
+    <section class="section section-right" id="recommendations">
+        <div class="section-content">
+            <span class="section-number">04 / DISCOVERY</span>
+            <h2>Recommendations</h2>
+            <p>
+                Collaborative filtering in action.
+                See how our engine connects thousands of users with similar taste profiles to recommend the perfect next
+                song.
+            </p>
+            <a href="{{ url_for('main.feature', feature_name='recommendations') }}" class="btn">Get Recommended</a>
         </div>
+    </section>
 
-        <!-- 5. Recommendations (Parallax Row Right - Reversed) -->
-        <div class="feature-row reverse" id="recommendations">
-            <div class="visual-col">
-                <div class="visual-placeholder square-visual" data-scale="whole-tone" data-sound="lofiTexture">
-                    <div class="recommendation-grid"></div>
-                </div>
-            </div>
-            <div class="text-col" data-scroll-speed="0.1">
-                <div class="feature-number">05</div>
-                <a href="{{ url_for('main.feature', feature_name='recommendations') }}">
-                    <h2>Music<br>Recommendation</h2>
-                </a>
-                <p>Recommend new songs to the user based on listening history and visualize the path of discovery.</p>
-                <div class="feature-tags">
-                    <span class="tag">Personalization</span>
-                    <span class="tag">History Analysis</span>
-                </div>
-            </div>
+    <!-- 5. Pattern Recognition (Left) -> Visual: Audio Data -->
+    <section class="section section-left" id="pattern-recognition">
+        <div class="section-content">
+            <span class="section-number">05 / FINGERPRINTING</span>
+            <h2>Pattern Recognition</h2>
+            <p>
+                Deep audio analysis.
+                Compare raw waveforms and spectrograms to identify acoustic fingerprints and copyright matches.
+            </p>
+            <a href="{{ url_for('main.feature', feature_name='pattern-recognition') }}" class="btn">Analyze Audio</a>
         </div>
+    </section>
 
-        <!-- 6. Pattern Recognition (Center Focus) -->
-        <div class="feature-center" id="pattern-recognition">
-            <div class="visual-placeholder wide-visual" data-scale="octatonic" data-sound="ambientSweep">
-                <!-- The Animation Canvas -->
-                <div class="pattern-waves"></div>
-
-                <!-- The Text Overlay -->
-                <div class="center-text-overlay">
-                    <div class="feature-number">06</div>
-                    <a href="{{ url_for('main.feature', feature_name='pattern-recognition') }}">
-                        <h2>Pattern Recognition:<br>Rights Protection</h2>
+    <!-- Footer (Lenis Style) -->
+    <footer class="footer-section">
+        <div class="footer-content">
+            <div class="footer-top">
+                <h2 class="footer-title">REDISCOVER<br>MUSIC</h2>
+                <div class="footer-links">
+                    <a href="https://github.com/group-2/iama" target="_blank" class="footer-btn">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path
+                                d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
+                        </svg>
+                        GITHUB REPO ↗
                     </a>
-                    <p>Create a model to compare new uploaded songs against existing databases to identify potential
-                        rights violations.</p>
+                </div>
+            </div>
+            <!-- New Footer Grid Layout -->
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h3>SITEMAP</h3>
+                    <a href="{{ url_for('main.feature', feature_name='genre-classification') }}">Genre
+                        Classification</a>
+                    <a href="{{ url_for('main.feature', feature_name='trends') }}">Trends</a>
+                    <a href="{{ url_for('main.feature', feature_name='choropleth') }}">Map</a>
+                    <a href="{{ url_for('main.feature', feature_name='recommendations') }}">Recommendations</a>
+                    <a href="{{ url_for('main.feature', feature_name='pattern-recognition') }}">Pattern Recognition</a>
+                </div>
 
-                    <!-- Optional Tag -->
-                    <div class="feature-tags" style="justify-content: center; margin-top: 1.5rem;">
-                        <span class="tag">Copyright Control</span>
-                        <span class="tag">Audio Fingerprinting</span>
-                    </div>
+                <div class="footer-col">
+                    <h3>STACK</h3>
+                    <span style="cursor: help;" title="Frontend 3D Engine">Three.js / WebGL</span>
+                    <span style="cursor: help;" title="Backend Framework">Python / Flask</span>
+                    <span style="cursor: help;" title="Data Processing">Pandas / NumPy</span>
+                    <span style="cursor: help;" title="Audio Analysis">Librosa / FFT</span>
+                </div>
+
+                <div class="footer-col">
+                    <h3>DEVELOPERS</h3>
+                    <span>Chunpo Wu</span>
+                    <span>Furkan Erdi</span>
+                    <span>Zilong Yan</span>
+                </div>
+
+                <div class="footer-col">
+                    <h3>INFO</h3>
+                    <span>Seminar 2025/26</span>
+                    <span>Group 2</span>
+                    <span style="margin-top: 1rem; opacity: 0.5;">© 2026 IAMA</span>
                 </div>
             </div>
         </div>
+    </footer>
 
-    </div>
-</section>
+</div>
 
-<script src="https://unpkg.com/lenis@1.3.14/dist/lenis.min.js"></script>
+<!-- Scripts -->
+<script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+
+<!-- Import Map for Three.js -->
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }
+  }
+</script>
+
+<script type="module">
+    // Import the 3D logic
+    import { updateScroll } from "{{ url_for('static', filename='js/home-3d.js') }}";
+
+    // Initialize Lenis
+    const lenis = new Lenis({
+        duration: 1.2,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        direction: 'vertical',
+        gestureDirection: 'vertical',
+        smooth: true,
+        mouseMultiplier: 1,
+        smoothTouch: false,
+        touchMultiplier: 2,
+    });
+
+    // Animate Lenis and update 3D scene
+    function raf(time) {
+        lenis.raf(time);
+
+        // Update 3D scene with scroll data
+        updateScroll(lenis.scroll, lenis.limit);
+
+        // Reveal sections on scroll
+        const sections = document.querySelectorAll('.section');
+        sections.forEach(section => {
+            const rect = section.getBoundingClientRect();
+            // If section is roughly in middle of screen
+            if (rect.top < window.innerHeight * 0.75 && rect.bottom > window.innerHeight * 0.25) {
+                section.classList.add('active');
+            } else {
+                section.classList.remove('active');
+            }
+        });
+
+        requestAnimationFrame(raf);
+    }
+
+    requestAnimationFrame(raf);
+</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/cursor.js') }}"></script>
+<script src="{{ url_for('static', filename='js/audio.js') }}"></script>
 {% endblock %}

@@ -15,7 +15,7 @@ class Config:
     PERMANENT_SESSION_LIFETIME = timedelta(days=1)
     BASE_DIR = Path(__file__).parent
     DATA_DIR = BASE_DIR / "static" / "data"
-    FRONTEND_DIR = "frontend"
+    FRONTEND_DIR = BASE_DIR / "static"
 
 print("CONFIG BASE_DIR: ", Config.BASE_DIR)
 print("CONFIG DATA_DIR: ", Config.DATA_DIR)

@@ -1,401 +1,41 @@
 {% extends "base.html" %}
 
-{% block title %}Pattern Recognition - Powerwall{% endblock %}
+{% block title %}Pattern Recognition - iama{% endblock %}
 
 {% block content %}
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
-
-<style>
-    /* === 核心变量与比例基准 === */
-    :root {
-        --bg-color: #050505;
-        --panel-bg: #0a0a0a;
-        --panel-border: rgba(255, 255, 255, 0.1);
-        --accent: #00ff88;
-        --accent-dim: rgba(0, 255, 136, 0.2);
-        --text-main: #eeeeee;
-        --text-sub: #888888;
-        --track-bg: #000000;
-        --font-main: 'IBM Plex Mono', monospace;
-    }
-
-    /* === 全局布局 (使用 vh/vw 锁定比例) === */
-    html, body {
-        height: 100%;
-        margin: 0;
-        overflow: hidden;
-        font-size: 1vh;
-    }
-
-    .app-container {
-        display: flex;
-        flex-direction: column;
-        height: 100vh;
-        width: 100vw;
-        background-color: var(--bg-color);
-        font-family: var(--font-main);
-        color: var(--text-main);
-        overflow: hidden;
-        box-sizing: border-box;
-
-        /* 🔥 修复1：顶部增加内边距，避开导航栏遮挡 */
-        padding-top: 7vh;
-    }
-
-    /* === 1. 顶部控制台 (高度 15vh) === */
-    .control-deck {
-        flex: 0 0 15vh;
-        background: var(--panel-bg);
-        border-bottom: 0.1vh solid var(--panel-border);
-        display: flex;
-        align-items: center;
-        padding: 0 2vw;
-        gap: 2vw;
-        z-index: 50;
-        box-shadow: 0 1vh 3vh rgba(0,0,0,0.5);
-    }
-
-    /* 槽位卡片 - 修复歌名过长布局 */
-    .slot-card {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        /* 🔥 关键：垂直分布改为 space-between，让标题有空间伸缩 */
-        justify-content: space-between;
-        background: rgba(255,255,255,0.02);
-        border: 0.2vh solid var(--panel-border);
-        border-radius: 1vh;
-        padding: 1.2vh 1.5vw;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        position: relative;
-        height: 70%;
-    }
-    .slot-card:hover { background: rgba(255,255,255,0.05); border-color: #555; }
-    .slot-card.active { border-color: var(--accent); background: var(--accent-dim); box-shadow: 0 0 2vh rgba(0, 255, 136, 0.1); }
-
-    .slot-header {
-        font-size: 1.5vh;
-        color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.1vw;
-        display: flex; justify-content: space-between;
-    }
-
-    /* 🔥 修复3：歌名双行显示与字体自适应 */
-    .slot-title {
-        font-size: 2.0vh; /* 缩小字体以容纳更多字 */
-        font-weight: 500;
-        color: #fff;
-        line-height: 1.2;
-
-        /* 多行截断逻辑 */
-        white-space: normal;
-        display: -webkit-box;
-        -webkit-line-clamp: 2; /* 限制2行 */
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-        word-break: break-word;
-
-        /* 预留2行高度，防止只有1行时布局跳动 */
-        min-height: 4.8vh;
-        margin: 0.5vh 0;
-    }
-
-    .slot-artist {
-        font-size: 1.8vh;
-        color: var(--text-sub);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    .slot-btn {
-        position: absolute; right: 1vw; top: 50%; transform: translateY(-50%);
-        background: #222; border: 0.2vh solid #444; color: #ccc;
-        font-size: 1.5vh;
-        padding: 0.8vh 1vw; border-radius: 0.6vh; text-transform: uppercase; transition: 0.2s;
-    }
-    .slot-btn:hover { background: var(--accent); color: #000; border-color: var(--accent); }
-
-    /* 中央控制区 */
-    .center-actions { display: flex; flex-direction: column; align-items: center; gap: 1vh; min-width: 12vw; }
-
-    .param-row {
-        display: flex; align-items: center; gap: 0.5vw;
-        font-size: 1.5vh;
-        color: var(--text-sub);
-    }
-    .param-input {
-        background: #111; border: 0.2vh solid #444; color: var(--accent);
-        width: 4vw; height: 3vh;
-        text-align: center; padding: 0.2vh;
-        font-family: inherit; font-size: 2vh; font-weight: bold; border-radius: 0.5vh;
-    }
-    .param-input:focus { outline: none; border-color: var(--accent); }
-
-    .run-btn {
-        background: var(--accent); color: #000; border: none;
-        padding: 1.2vh 2vw;
-        font-size: 2vh;
-        font-weight: 600; letter-spacing: 0.1vw; border-radius: 0.6vh;
-        cursor: pointer; transition: all 0.2s; text-transform: uppercase;
-        box-shadow: 0 0 2vh rgba(0, 255, 136, 0.3);
-    }
-    .run-btn:hover:not(:disabled) { transform: translateY(-0.2vh); box-shadow: 0 0 4vh rgba(0, 255, 136, 0.5); background: #fff; }
-    .run-btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; background: #444; color: #888; }
-
-    /* === 2. 匹配结果条 (高度 12vh) === */
-    .match-strip {
-        flex: 0 0 12vh;
-        background: #080808;
-        border-top: 0.1vh solid var(--panel-border);
-        padding: 1vh 2vw;
-
-        display: grid;
-        grid-template-rows: 1fr 1fr;
-        grid-auto-flow: column;
-        gap: 1vh 1vw;
-
-        overflow-x: auto;
-        white-space: nowrap;
-        z-index: 60;
-        scrollbar-width: none; -ms-overflow-style: none;
-    }
-    .match-strip::-webkit-scrollbar { display: none; }
-
-    /* 匹配卡片 */
-    .match-chip {
-        display: flex; align-items: center; justify-content: space-between;
-        background: #151515; border: 0.2vh solid #333; padding: 0 1vw;
-        border-radius: 0.6vh;
-        font-size: 1.5vh;
-        color: #888; cursor: pointer; transition: 0.2s;
-        min-width: 10vw;
-        height: 4vh;
-    }
-    .match-chip:hover { border-color: var(--accent); color: #eee; background: #222; }
-    .match-chip.active { background: #222; color: #fff; border-color: var(--accent); border-left: 0.4vw solid var(--accent); }
-
-    .chip-label { font-weight: bold; color: #ccc; }
-    .chip-score { color: var(--accent); font-family: monospace; font-size: 1.8vh; }
-
-    /* === 3. 可视化舞台 === */
-    .viz-stage {
-        flex: 1;
-        position: relative;
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
-        padding: 2vh 2vw;
-        gap: 2vh;
-    }
-
-    .placeholder-text {
-        position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-        text-align: center; color: #333; pointer-events: none; z-index: 0;
-    }
-    .placeholder-text h2 { font-size: 3vh; margin-bottom: 1vh; color: #444; }
-
-    /* 轨道组容器 */
-    .track-group {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        border: 0.2vh solid #333;
-        border-radius: 0.8vh;
-        background: #000;
-        position: relative;
-        overflow: hidden;
-    }
-
-    .group-label {
-        position: absolute; left: 0; top: 0; bottom: 0; width: 2.5vw;
-        background: #111; border-right: 0.2vh solid #333;
-        display: flex; align-items: center; justify-content: center;
-        z-index: 10;
-    }
-    .group-label span { transform: rotate(-90deg); font-size: 1.5vh; font-weight: bold; color: #666; white-space: nowrap; }
-
-    /* 三行容器 */
-    .rows-container { flex: 1; display: flex; flex-direction: column; margin-left: 2.5vw; }
-
-    /* 单行 */
-    .sub-row {
-        flex: 1; position: relative; border-bottom: 0.2vh solid #222;
-        display: flex; flex-direction: column; overflow: hidden;
-    }
-    .sub-row:last-child { border-bottom: none; }
-
-    .row-meta {
-        position: absolute; top: 0.5vh; left: 0.5vw;
-        font-size: 1.2vh;
-        color: #555; z-index: 20; pointer-events: none;
-    }
-
-    .scroll-view {
-        flex: 1; overflow-x: auto; overflow-y: hidden; position: relative;
-        scrollbar-width: thin; scrollbar-color: #333 #111;
-    }
-    .scroll-view::-webkit-scrollbar { display: none; }
-
-    /* 🔥 修复2：压缩黑色时间轴，拉高色块 */
-
-    /* 画布区域拉高，只留 1.5vh 给时间轴 */
-    .track-canvas {
-        height: calc(100% - 1.5vh);
-        position: relative;
-        margin-top: 0;
-    }
-
-    /* 时间轴压扁到 1.5vh */
-    .timeline {
-        height: 1.5vh;
-        background: rgba(255,255,255,0.02);
-        border-top: 0.2vh solid rgba(255,255,255,0.05);
-        position: absolute; bottom: 0; width: 100%; pointer-events: none; z-index: 5;
-    }
-    .tick { position: absolute; bottom: 0; width: 0.1vw; height: 1vh; background: #555; }
-
-    /* 时间文字贴底 */
-    .tick-label {
-        position: absolute;
-        bottom: 0.2vh;
-        font-size: 1vh;
-        color: #666;
-        transform: translateX(-50%);
-        line-height: 1;
-    }
-
-    /* 色块底部位置跟随时间轴调整 */
-    .seg {
-        position: absolute;
-        bottom: 1.5vh;
-        background: #444; opacity: 0.85; cursor: pointer;
-        transition: opacity 0.1s, transform 0.1s, background-color 0.2s;
-        border-right: 1px solid rgba(0,0,0,0.5);
-    }
-    .seg:hover { opacity: 1 !important; z-index: 100; transform: scaleY(1.1); transform-origin: bottom; }
-
-    .seg.highlight {
-        border: 0.3vh solid var(--accent) !important;
-        box-shadow: 0 0 1vh var(--accent);
-        z-index: 50;
-        opacity: 1 !important;
-    }
-    .seg.flash { background-color: #fff !important; box-shadow: 0 0 2vh #fff; z-index: 60; }
-
-    /* === Global Popover === */
-    #globalPopover {
-        display: none;
-        position: fixed;
-        width: 20vw;
-        background: rgba(10, 10, 10, 0.98);
-        border: 0.2vh solid var(--accent);
-        border-radius: 0.8vh;
-        padding: 1.5vh;
-        z-index: 9999;
-        box-shadow: 0 2vh 6vh rgba(0,0,0,0.95);
-        backdrop-filter: blur(10px);
-        pointer-events: none;
-    }
-    .pop-row { display: flex; justify-content: space-between; font-size: 1.8vh; color: #ccc; margin-bottom: 0.8vh; }
-    .pop-chart { display: flex; height: 12vh; gap: 0.3vw; border-bottom: 0.2vh solid #333; align-items: flex-end; }
-    .pop-bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
-    .pop-val { font-size: 1.2vh; color: #fff; margin-bottom: 0.3vh; font-weight: bold; text-shadow: 0 0 0.5vh #000; }
-    .pop-bar { width: 100%; background: var(--accent); opacity: 0.8; min-height: 2px; border-radius: 4px 4px 0 0; }
-    .pop-label { font-size: 1.2vh; color: #666; margin-top: 0.5vh; font-family: monospace; }
-
-    /* === 搜索层优化 === */
-    .search-overlay {
-        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-        background: rgba(0,0,0,0.9); z-index: 2000;
-        backdrop-filter: blur(10px); display: none; justify-content: center; padding-top: 5vh;
-    }
-    .search-modal {
-        width: 90vw;
-        height: 85vh;
-        background: #111; border: 0.2vh solid #333; border-radius: 1.5vh;
-        box-shadow: 0 5vh 10vh #000; display: flex; flex-direction: column;
-        max-width: none;
-    }
-
-    .search-input {
-        width: 100%; background: #222; border: 0.2vh solid #444; color: white; padding: 2vh;
-        font-size: 2vh; border-radius: 0.8vh; margin-bottom: 2vh; font-family: inherit;
-        box-sizing: border-box;
-    }
-    .search-input:focus { outline: none; border-color: var(--accent); }
-
-    .search-body {
-        padding: 3vh 3vw;
-        overflow-y: auto;
-        flex: 1;
-        scrollbar-width: none;
-    }
-    .search-body::-webkit-scrollbar { display: none; }
-
-    #sResults {
-        margin-top: 2vh; color: #666;
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 2vh 2vw;
-        width: 100%;
-        box-sizing: border-box;
-    }
-    .res-item {
-        padding: 2vh 2vw; border: 0.2vh solid #222; cursor: pointer; background: #151515; border-radius: 0.8vh;
-        display: flex; justify-content: space-between; align-items: center;
-        transition: 0.2s;
-        width: 100%;
-        box-sizing: border-box;
-        min-width: 0;
-    }
-    .res-item:hover { background: #222; border-color: var(--accent); color: #fff; transform: scale(1.02); }
-
-    .res-info {
-        flex: 1;
-        min-width: 0;
-        margin-right: 1vw;
-        display: flex;
-        flex-direction: column;
-    }
-
-    .res-title { font-size: 2vh; font-weight: bold; color: #eee; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .res-artist { font-size: 1.5vh; color: #666; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .res-select { color: var(--accent); font-size: 1.5vh; font-weight: bold; white-space: nowrap; }
-
-    .search-select {
-        background:#222; color:#fff; border:0.2vh solid #444; padding:0 1.5vw; border-radius:0.8vh; height:7vh; font-size: 2vh;
-    }
-</style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pattern-recognition.css') }}">
 
 <div id="globalPopover"></div>
 
 <div id="searchOverlay" class="search-overlay" onclick="closeSearch(event)">
     <div class="search-modal" onclick="event.stopPropagation()">
-        <div style="padding:2vh 3vw; border-bottom:0.2vh solid #333; display:flex; justify-content:space-between; align-items: center;">
-            <h3 style="margin:0; font-size:2.5vh; color:#fff;">SELECT TRACK</h3>
-            <button class="close-btn" onclick="closeSearch()" style="font-size:3vh; background:none; border:none; color:#666; cursor:pointer;">×</button>
+        <div class="search-header">
+            <h3 style="margin:0; font-size:1.2rem; font-weight: 500;">SELECT TRACK</h3>
+            <button class="close-btn" onclick="closeSearch()"
+                style="font-size:1.5rem; background:none; border:none; color:rgba(255,255,255,0.5); cursor:pointer;">&times;</button>
         </div>
         <div class="search-body">
-            <div style="display:flex; gap:1vw; margin-bottom:2vh;">
+            <div style="display:flex; gap:0.5rem; margin-bottom:1rem;">
                 <select id="sMode" class="search-select">
                     <option value="song">Song Title</option>
                     <option value="artist">Artist Name</option>
                 </select>
-                <input type="text" id="sInput" class="search-input" style="margin-bottom:0;" placeholder="Search keywords..." onkeydown="if(event.key==='Enter') execSearch()">
-                <button onclick="execSearch()" class="run-btn" style="width:10vw; padding:0; height:7vh; font-size:2vh;">GO</button>
+                <input type="text" id="sInput" class="search-input" style="height: 45px;"
+                    placeholder="Search keywords..." onkeydown="if(event.key==='Enter') execSearch()">
+                <button onclick="execSearch()" class="run-btn" style="width: auto; height: 45px;">SEARCH</button>
             </div>
-            <div id="sResults" style="font-size: 2vh;">Enter keywords to search.</div>
+            <div id="sResults" style="display: grid; grid-template-columns: 1fr; gap: 0.5rem;">
+                <div style="opacity: 0.5;">Enter keywords to search.</div>
+            </div>
         </div>
     </div>
 </div>
 
 <div class="app-container">
     <header class="control-deck">
-        <div class="slot-card active" id="cardA" onclick="openSearch('A')">
-            <div class="slot-header"><span>TRACK A</span><span id="statusA" style="color:#555;">EMPTY</span></div>
-            <div class="slot-title" id="titleA">Select Track</div>
+        <div class="slot-card" id="cardA" onclick="openSearch('A')">
+            <div class="slot-header"><span>TRACK A</span><span id="statusA">EMPTY</span></div>
+            <div class="slot-title" id="titleA">Select Track...</div>
             <div class="slot-artist" id="artistA">-</div>
             <div class="slot-btn">BROWSE</div>
         </div>
@@ -403,34 +43,36 @@
         <div class="center-actions">
             <button id="btnRun" class="run-btn" onclick="runAnalysis()" disabled>ANALYZE</button>
             <div class="param-row">
-                MIN SEGMENTS: <input type="number" id="mLen" class="param-input" value="4" min="2" max="500">
+                MATCH LEN: <input type="number" id="mLen" class="param-input" value="4" min="2" max="500">
             </div>
         </div>
 
         <div class="slot-card" id="cardB" onclick="openSearch('B')">
-            <div class="slot-header"><span>TRACK B</span><span id="statusB" style="color:#555;">EMPTY</span></div>
-            <div class="slot-title" id="titleB">Select Track</div>
+            <div class="slot-header"><span>TRACK B</span><span id="statusB">EMPTY</span></div>
+            <div class="slot-title" id="titleB">Select Track...</div>
             <div class="slot-artist" id="artistB">-</div>
             <div class="slot-btn">BROWSE</div>
         </div>
     </header>
 
     <div class="match-strip" id="matchStrip">
-        </div>
+        <!-- Matches will appear here -->
+        <span style="opacity: 0.3; font-size: 0.9rem;">No matches found yet.</span>
+    </div>
 
     <main class="viz-stage">
         <div id="placeholder" class="placeholder-text">
-            <h2>VISUAL COMPARISON STAGE</h2>
-            <div style="color:#555; font-size: 2vh;">Select tracks above to begin analysis</div>
+            <h2>PATTERN RECOGNITION</h2>
+            <div>Compare two tracks to find similar melodic sequences</div>
         </div>
 
         <div class="track-group" id="grpA" style="display:none;">
-            <div class="group-label"><span style="color:var(--accent);">TRACK A</span></div>
+            <div class="group-label"><span>TRACK A</span></div>
             <div class="rows-container" id="rowsA"></div>
         </div>
 
-        <div style="height:2vh;"></div> <div class="track-group" id="grpB" style="display:none;">
-            <div class="group-label"><span style="color:var(--accent);">TRACK B</span></div>
+        <div class="track-group" id="grpB" style="display:none;">
+            <div class="group-label"><span>TRACK B</span></div>
             <div class="rows-container" id="rowsB"></div>
         </div>
     </main>
@@ -439,14 +81,14 @@
 <script>
     const API = "http://localhost:8000/api";
     let state = { slot: null, a: null, b: null };
-    const LABELS = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+    const LABELS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
-    // 动态 Zoom：屏幕宽度的 6% 作为 1 秒
-    const ZOOM = window.innerWidth * 0.06;
+    // Zoom factor for timeline
+    const ZOOM = 100; // pixels per second (approx)
 
     window.addEventListener('wheel', () => {
         const pop = document.getElementById('globalPopover');
-        pop.style.display = 'none';
+        if (pop) pop.style.display = 'none';
     });
 
     function openSearch(slot) {
@@ -456,7 +98,7 @@
     }
 
     function closeSearch(e) {
-        if(e) e.preventDefault();
+        if (e) e.preventDefault();
         document.getElementById('searchOverlay').style.display = 'none';
     }
 
@@ -464,34 +106,34 @@
         const mode = document.getElementById('sMode').value;
         const q = document.getElementById('sInput').value;
         const box = document.getElementById('sResults');
-        box.innerHTML = 'Searching...';
+        box.innerHTML = '<div style="padding:1rem;">Searching...</div>';
 
         try {
-            const res = await fetch(`${API}/search?mode=${mode}&query=${encodeURIComponent(q)}&limit=100`);
+            const res = await fetch(`${API}/search?mode=${mode}&query=${encodeURIComponent(q)}&limit=50`);
             const data = await res.json();
             box.innerHTML = '';
 
-            if(!data.length) { box.innerHTML = 'No results.'; return; }
+            if (!data.length) { box.innerHTML = '<div style="padding:1rem;">No results found.</div>'; return; }
 
             data.forEach(d => {
                 const div = document.createElement('div');
                 div.className = 'res-item';
                 div.innerHTML = `
                     <div class="res-info">
-                        <div class="res-title">${d.track_name}</div>
-                        <div class="res-artist">${d.artists}</div>
+                        <div class="res-title" style="font-weight:bold; color:var(--white);">${d.track_name}</div>
+                        <div class="res-artist" style="font-size:0.9rem; opacity:0.7;">${d.artists}</div>
                     </div>
-                    <span class="res-select">SELECT</span>
+                    <span class="res-select" style="color:var(--accent);">SELECT</span>
                 `;
                 div.onclick = () => {
-                    if(state.slot === 'A') { state.a = d; updateCard('A', d); }
+                    if (state.slot === 'A') { state.a = d; updateCard('A', d); }
                     else { state.b = d; updateCard('B', d); }
                     closeSearch();
                     checkReady();
                 };
                 box.appendChild(div);
             });
-        } catch(e) { box.innerHTML = "Error connecting to backend."; }
+        } catch (e) { box.innerHTML = '<div style="padding:1rem; color:red;">Error connecting to backend.</div>'; }
     }
 
     function updateCard(slot, data) {
@@ -499,7 +141,7 @@
         document.getElementById(`artist${slot}`).innerText = data.artists;
         document.getElementById(`status${slot}`).innerText = "LOADED";
         document.getElementById(`status${slot}`).style.color = "var(--accent)";
-        document.getElementById(`card${slot}`).style.borderColor = "var(--accent)";
+        document.getElementById(`card${slot}`).classList.add('active');
     }
 
     function checkReady() {
@@ -508,7 +150,8 @@
 
     async function runAnalysis() {
         const btn = document.getElementById('btnRun');
-        btn.innerText = "ANALYZING..."; btn.disabled = true;
+        btn.innerText = "ANALYZING...";
+        btn.disabled = true;
         document.getElementById('placeholder').style.display = 'none';
         document.getElementById('grpA').style.display = 'flex';
         document.getElementById('grpB').style.display = 'flex';
@@ -516,7 +159,7 @@
         try {
             const res = await fetch(`${API}/compare`, {
                 method: 'POST',
-                headers: {'Content-Type': 'application/json'},
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     id_a: state.a.track_id,
                     id_b: state.b.track_id,
@@ -524,24 +167,27 @@
                 })
             });
             const data = await res.json();
-            if(data.error) throw new Error(data.error);
+            if (data.error) throw new Error(data.error);
 
             renderSplitRows('rowsA', data.track_a, 'segA');
             renderSplitRows('rowsB', data.track_b, 'segB');
             renderMatches(data.matches);
 
-            btn.innerText = "DONE";
+            btn.innerText = "ANALYZING DONE";
             setTimeout(() => { btn.innerText = "ANALYZE"; btn.disabled = false; }, 2000);
 
-        } catch(e) {
+        } catch (e) {
             alert(e.message);
             btn.innerText = "ERROR";
+            btn.disabled = false;
         }
     }
 
     function renderSplitRows(containerId, segments, idPrefix) {
         const container = document.getElementById(containerId);
         container.innerHTML = '';
+
+        if (!segments || segments.length === 0) return;
 
         const totalDur = segments.reduce((sum, s) => sum + s.duration, 0);
         const t1 = totalDur / 3;
@@ -555,14 +201,14 @@
         container.appendChild(row2.wrapper);
         container.appendChild(row3.wrapper);
 
-        let minH=1, maxH=0;
-        segments.forEach(s => { let h = s.height_val??0.5; if(h<minH) minH=h; if(h>maxH) maxH=h; });
-        if(maxH-minH < 0.1) { minH=0; maxH=1; }
+        let minH = 1, maxH = 0;
+        segments.forEach(s => { let h = s.height_val ?? 0.5; if (h < minH) minH = h; if (h > maxH) maxH = h; });
+        if (maxH - minH < 0.1) { minH = 0; maxH = 1; }
 
         segments.forEach((s, idx) => {
             const w = Math.max(s.duration * ZOOM, 2);
             const hRaw = s.height_val ?? 0.5;
-            const hPct = ((hRaw - minH)/(maxH - minH) * 80) + 20;
+            const hPct = ((hRaw - minH) / (maxH - minH) * 80) + 20;
 
             let targetCanvas, offsetTime;
             if (s.start < t1) { targetCanvas = row1.canvas; offsetTime = 0; }
@@ -578,8 +224,8 @@
             el.style.width = `${w}px`;
             el.style.height = `${hPct}%`;
 
-            const col = s.color || [0.5,0.5,0.5];
-            el.style.backgroundColor = `rgb(${col[0]*255},${col[1]*255},${col[2]*255})`;
+            const col = s.color || [0.5, 0.5, 0.5];
+            el.style.backgroundColor = `rgb(${col[0] * 255},${col[1] * 255},${col[2] * 255})`;
 
             el.onclick = (e) => {
                 e.stopPropagation();
@@ -588,8 +234,9 @@
 
             targetCanvas.appendChild(el);
 
+            // Expand canvas if needed
             const currentW = parseFloat(targetCanvas.style.width || 0);
-            if(left + w > currentW) targetCanvas.style.width = (left + w + (window.innerWidth*0.05)) + 'px';
+            // We just let it overflow scroll naturally
         });
     }
 
@@ -599,7 +246,7 @@
         let barsHTML = '';
         (seg.pitches || []).forEach((v, k) => {
             const h = v * 100;
-            const c = `hsl(${k*30}, 70%, 60%)`;
+            const c = `hsl(${k * 30}, 70%, 60%)`;
             barsHTML += `
                 <div class="pop-bar-group">
                     <div class="pop-val">${Math.round(h)}%</div>
@@ -611,7 +258,7 @@
 
         pop.innerHTML = `
             <div class="pop-row"><span style="color:var(--accent)">ID #${idx}</span> <span>${seg.start.toFixed(2)}s</span></div>
-            <div class="pop-row" style="font-size:1.8vh; color:#666;">Dur: ${seg.duration.toFixed(2)}s</div>
+            <div class="pop-row" style="font-size:0.8rem; color:#888;">Dur: ${seg.duration.toFixed(2)}s</div>
             <div class="pop-chart">${barsHTML}</div>
         `;
 
@@ -624,7 +271,7 @@
         if (top < 0) top = clientY + 20;
 
         let left = clientX - (popW / 2);
-        if (left < 0) left = 10;
+        if (left < 10) left = 10;
         if (left + popW > window.innerWidth) left = window.innerWidth - popW - 10;
 
         pop.style.left = left + 'px';
@@ -641,12 +288,16 @@
 
         const canvas = document.createElement('div');
         canvas.className = 'track-canvas';
+        // Estimate width based on duration * ZOOM
+        // Adding some buffer
+        const width = (tEnd - tStart) * ZOOM + 100;
+        canvas.style.minWidth = width + 'px';
 
         const timeline = document.createElement('div');
         timeline.className = 'timeline';
 
-        // 动态生成时间轴刻度
-        for(let t=tStart; t<=tEnd; t+=5) {
+        // Ticks
+        for (let t = tStart; t <= tEnd; t += 5) {
             const localT = t - tStart;
             const pos = localT * ZOOM;
             const tick = document.createElement('div');
@@ -671,12 +322,17 @@
         const strip = document.getElementById('matchStrip');
         strip.innerHTML = '';
 
+        if (!matches.length) {
+            strip.innerHTML = '<span style="opacity: 0.5;">No matches found.</span>';
+            return;
+        }
+
         matches.forEach((m, i) => {
             const el = document.createElement('div');
             el.className = 'match-chip';
             el.innerHTML = `
-                <span class="chip-label">#${i+1}</span>
-                <span class="chip-score">${Math.round(m.score*100)}%</span>
+                <span class="chip-label">MATCH #${i + 1}</span>
+                <span class="chip-score">${Math.round(m.score * 100)}%</span>
             `;
 
             el.onclick = () => {
@@ -688,22 +344,22 @@
 
     function highlightMatch(sA, sB, len, chip) {
         document.querySelectorAll('.match-chip').forEach(c => c.classList.remove('active'));
-        if(chip) chip.classList.add('active');
+        if (chip) chip.classList.add('active');
         document.querySelectorAll('.seg.highlight').forEach(s => s.classList.remove('highlight'));
 
-        for(let i=0; i<len; i++) {
-            const a = document.getElementById(`segA_${sA+i}`);
-            const b = document.getElementById(`segB_${sB+i}`);
+        for (let i = 0; i < len; i++) {
+            const a = document.getElementById(`segA_${sA + i}`);
+            const b = document.getElementById(`segB_${sB + i}`);
 
-            if(a) {
+            if (a) {
                 a.classList.add('highlight');
                 a.classList.add('flash');
-                if(i===0) a.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'});
+                if (i === 0) a.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
             }
-            if(b) {
+            if (b) {
                 b.classList.add('highlight');
                 b.classList.add('flash');
-                if(i===0) b.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'});
+                if (i === 0) b.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
             }
         }
 
@@ -714,7 +370,7 @@
 
     document.addEventListener('click', (e) => {
         const pop = document.getElementById('globalPopover');
-        if(!pop.contains(e.target) && !e.target.classList.contains('seg')) {
+        if (pop && !pop.contains(e.target) && !e.target.classList.contains('seg')) {
             pop.style.display = 'none';
         }
     });

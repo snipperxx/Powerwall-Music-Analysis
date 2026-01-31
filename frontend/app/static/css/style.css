@@ -47,7 +47,8 @@ body {
 }
 
 /* --- Typography --- */
-h1, .glitch-text {
+h1,
+.glitch-text {
     font-size: clamp(2rem, 4vw, 3rem);
     letter-spacing: -0.04em;
     font-weight: 400;
@@ -81,6 +82,26 @@ p {
     max-width: 600px;
 }
 
+.main-nav {
+    background: transparent;
+    background-color: transparent !important;
+}
+
+.main-nav ul {
+    background: transparent;
+    background-color: transparent !important;
+}
+
+.main-nav ul li {
+    background: transparent;
+    background-color: transparent !important;
+}
+
+.main-nav ul li a {
+    background: transparent;
+    background-color: transparent !important;
+}
+
 /* --- Header & Navbar --- */
 .main-header {
     position: fixed;
@@ -90,6 +111,7 @@ p {
     background: rgba(0, 0, 0, 0.5);
     backdrop-filter: blur(10px);
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    max-height: 81px !important;
 }
 
 .main-header .container {
@@ -116,6 +138,7 @@ p {
 .main-nav ul {
     list-style: none;
     display: flex;
+    align-items: center;
     gap: 2rem;
     background-color: var(--black);
 }
@@ -148,7 +171,8 @@ p {
 }
 
 /* --- Custom Cursor --- */
-.cursor, .cursor-note {
+.cursor,
+.cursor-note {
     position: fixed;
     top: 0;
     left: 0;
@@ -241,8 +265,15 @@ p {
 }
 
 @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-10px);
+    }
 }
 
 /* --- Sticky Scrollytelling --- */
@@ -416,7 +447,8 @@ p {
     flex-direction: row-reverse;
 }
 
-.text-col, .visual-col {
+.text-col,
+.visual-col {
     flex: 1;
     position: relative;
 }
@@ -519,8 +551,15 @@ p {
 }
 
 @keyframes waveMove {
-    0%, 100% { transform: scaleX(1) translateY(0); }
-    50% { transform: scaleX(1.1) translateY(-20px); }
+
+    0%,
+    100% {
+        transform: scaleX(1) translateY(0);
+    }
+
+    50% {
+        transform: scaleX(1.1) translateY(-20px);
+    }
 }
 
 .trend-lines {
@@ -529,7 +568,8 @@ p {
     position: relative;
 }
 
-.trend-lines::before, .trend-lines::after {
+.trend-lines::before,
+.trend-lines::after {
     content: '';
     position: absolute;
     width: 80%;
@@ -549,16 +589,35 @@ p {
 }
 
 @keyframes trendMove1 {
-    0%, 100% { transform: translateX(0); opacity: 0.8; }
-    50% { transform: translateX(20px); opacity: 1; }
+
+    0%,
+    100% {
+        transform: translateX(0);
+        opacity: 0.8;
+    }
+
+    50% {
+        transform: translateX(20px);
+        opacity: 1;
+    }
 }
 
 @keyframes trendMove2 {
-    0%, 100% { transform: translateX(0); opacity: 0.6; }
-    50% { transform: translateX(-20px); opacity: 1; }
+
+    0%,
+    100% {
+        transform: translateX(0);
+        opacity: 0.6;
+    }
+
+    50% {
+        transform: translateX(-20px);
+        opacity: 1;
+    }
 }
 
-.map-dots, .network-nodes {
+.map-dots,
+.network-nodes {
     width: 100%;
     height: 100%;
     position: relative;
@@ -574,7 +633,7 @@ p {
     transition: transform 0.1s ease-out;
 }
 
-.recommendation-grid > div {
+.recommendation-grid>div {
     background: rgba(255, 255, 255, 0.05);
 }
 
@@ -586,8 +645,13 @@ p {
 }
 
 @keyframes patternScroll {
-    0% { background-position: 0 0; }
-    100% { background-position: 0 40px; }
+    0% {
+        background-position: 0 0;
+    }
+
+    100% {
+        background-position: 0 40px;
+    }
 }
 
 /* --- Tags --- */
@@ -627,40 +691,30 @@ p {
     will-change: transform;
 }
 
-/* --- Footer --- */
-.footer {
-    padding: 4rem 0;
-    text-align: center;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    background: var(--black);
-    position: relative;
-    z-index: 60;
-}
-
-.footer p {
-    opacity: 0.5;
-    margin: 0.5rem 0;
-    max-width: none;
-}
-
 /* --- Ultra Wide Screens (2000px+) --- */
 @media (min-width: 2000px) {
     .main-header {
         padding: 2.5rem 0;
+        max-height: unset !important;
     }
+
     .main-header .container {
-        max-width: 90%;
+        max-width: 1400px;
         padding: 0 4rem;
     }
+
     .logo {
         font-size: 2rem;
     }
+
     .logo img {
         height: 48px;
     }
+
     .main-nav ul {
         gap: 4rem;
     }
+
     .main-nav a {
         font-size: 1.2rem;
     }
@@ -671,12 +725,16 @@ p {
     * {
         cursor: auto !important;
     }
-    .cursor, .cursor-note {
+
+    .cursor,
+    .cursor-note {
         display: none !important;
     }
+
     .mobile-toggle {
         display: block;
     }
+
     .main-nav {
         display: block !important;
         position: fixed;
@@ -689,12 +747,14 @@ p {
         transform: translateY(-20px);
         transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     }
+
     .main-nav.active {
         opacity: 1;
         visibility: visible;
         pointer-events: all;
         transform: translateY(0);
     }
+
     .main-nav ul {
         flex-direction: column;
         justify-content: center;
@@ -705,10 +765,12 @@ p {
         padding: 0;
         margin: 0;
     }
+
     .main-nav li {
         width: 100%;
         text-align: center;
     }
+
     .main-nav a {
         display: block;
         font-size: 1.75rem;
@@ -718,15 +780,18 @@ p {
         transform: translateY(20px);
         transition: opacity 0.4s, transform 0.4s;
     }
+
     .main-nav.active a {
         opacity: 1;
         transform: translateY(0);
         transition-delay: 0.2s;
     }
+
     .mobile-toggle.active .bar:nth-child(1) {
         transform: translateY(8px) rotate(45deg);
         background-color: var(--accent);
     }
+
     .mobile-toggle.active .bar:nth-child(2) {
         transform: translateY(-8px) rotate(-45deg);
         background-color: var(--accent);
@@ -738,16 +803,21 @@ p {
     .container {
         padding: 0 1.5rem;
     }
-    h1, .glitch-text {
+
+    h1,
+    .glitch-text {
         font-size: 2.5rem;
         line-height: 1.2;
     }
+
     .hero-bg-text {
         font-size: 20vw;
     }
+
     .sticky-container {
         flex-direction: column;
     }
+
     .sticky-visual {
         width: 100%;
         height: 40vh;
@@ -757,29 +827,35 @@ p {
         margin-bottom: 2rem;
         border: 1px solid rgba(255, 255, 255, 0.1);
     }
+
     .scrolling-text {
         width: 100%;
         padding: 0;
     }
+
     .text-block {
         min-height: auto;
         padding: 0;
         margin-bottom: 4rem;
         background: var(--black);
     }
+
     .horizontal-section-wrapper {
         height: auto;
     }
+
     .sticky-wrapper {
         position: relative;
         height: auto;
         overflow: visible;
     }
+
     .horizontal-container {
         width: 100%;
         flex-direction: column;
         transform: none !important;
     }
+
     .h-panel {
         width: 100%;
         height: auto;
@@ -789,37 +865,233 @@ p {
         border-right: none;
         background: var(--black);
     }
+
     .h-panel.visual-panel {
         height: 50vh;
         padding: 0;
     }
+
     .detail-content {
         width: 100%;
     }
-    .feature-row, .feature-row.reverse {
+
+    .feature-row,
+    .feature-row.reverse {
         flex-direction: column-reverse;
         gap: 2rem;
         margin-bottom: 6rem;
     }
+
     .clip-bg {
         clip-path: none !important;
         opacity: 0.3;
     }
+
     .clip-feature {
         height: auto;
         padding: 6rem 0;
     }
+
     .feature-center {
         height: 60vh;
         margin-top: 6rem;
     }
+
     .center-text-overlay h2 {
         font-size: 1.8rem;
         width: 90%;
         margin: 0 auto 1rem auto;
     }
+
     .center-text-overlay p {
         font-size: 1rem;
         width: 90%;
+    }
+}
+
+/* --- Super Wide Screens (4800px+) --- */
+@media (min-width: 4800px) {
+    .container {
+        max-width: 3400px;
+        padding: 0 160px;
+    }
+
+    h1,
+    .glitch-text {
+        font-size: 150px;
+        margin-bottom: 3rem;
+    }
+
+    h2 {
+        font-size: 80px;
+        margin-bottom: 3rem;
+    }
+
+    p {
+        font-size: 45px;
+        max-width: 1500px;
+    }
+
+    .main-header {
+        padding: 30px 0;
+        /* Reduced from 60px */
+        max-height: 160px !important;
+        /* Reduced from 200px */
+    }
+
+    .main-header .container {
+        max-width: 3400px;
+        padding: 0 160px;
+    }
+
+    .logo {
+        font-size: 60px;
+        /* Reduced from 90px */
+        gap: 2rem;
+    }
+
+    .logo img {
+        height: 60px;
+        /* Reduced from 90px */
+    }
+
+    .main-nav ul {
+        gap: 5rem;
+    }
+
+    .main-nav a {
+        font-size: 35px;
+        /* Reduced from 45px */
+    }
+
+    /* Cursor scale mostly for visibility */
+    .cursor {
+        width: 50px;
+        height: 50px;
+        border-width: 4px;
+    }
+
+    .cursor.active {
+        width: 100px;
+        height: 100px;
+    }
+
+    .cursor-note {
+        font-size: 60px;
+    }
+
+    .subtitle {
+        font-size: 60px;
+        margin-bottom: 2rem;
+    }
+
+    .center-text-overlay h2 {
+        font-size: 200px;
+    }
+
+    .center-text-overlay p {
+        font-size: 50px;
+    }
+
+    .feature-number {
+        font-size: 240px;
+    }
+
+    .tag {
+        font-size: 35px;
+        padding: 20px 40px;
+    }
+}
+
+/* --- Extreme Wide Screens (9600px+) --- */
+@media (min-width: 9600px) {
+    .container {
+        max-width: 7000px;
+        padding: 0 320px;
+    }
+
+    h1,
+    .glitch-text {
+        font-size: 300px;
+        margin-bottom: 6rem;
+    }
+
+    h2 {
+        font-size: 160px;
+        margin-bottom: 6rem;
+    }
+
+    p {
+        font-size: 90px;
+        max-width: 3000px;
+    }
+
+    .main-header {
+        padding: 60px 0;
+        /* Reduced from 120px */
+        max-height: 320px !important;
+        /* Reduced from 400px */
+    }
+
+    .main-header .container {
+        max-width: 7000px;
+        padding: 0 320px;
+    }
+
+    .logo {
+        font-size: 120px;
+        /* Reduced from 180px */
+        gap: 4rem;
+    }
+
+    .logo img {
+        height: 120px;
+        /* Reduced from 180px */
+    }
+
+    .main-nav ul {
+        gap: 10rem;
+    }
+
+    .main-nav a {
+        font-size: 70px;
+        /* Reduced from 90px */
+    }
+
+    .cursor {
+        width: 100px;
+        height: 100px;
+        border-width: 8px;
+    }
+
+    .cursor.active {
+        width: 200px;
+        height: 200px;
+    }
+
+    .cursor-note {
+        font-size: 120px;
+    }
+
+    .subtitle {
+        font-size: 120px;
+        margin-bottom: 4rem;
+    }
+
+    .center-text-overlay h2 {
+        font-size: 400px;
+    }
+
+    .center-text-overlay p {
+        font-size: 100px;
+    }
+
+    .feature-number {
+        font-size: 480px;
+    }
+
+    .tag {
+        font-size: 70px;
+        padding: 40px 80px;
     }
 }

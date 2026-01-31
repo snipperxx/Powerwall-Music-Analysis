@@ -370,3 +370,231 @@ body {
     padding-top: 1rem;
     border-top: 1px solid var(--panel-border);
 }
+
+/* --- Super Wide Screens (4800px+) --- */
+/* --- Super Wide Screens (4800px+) --- */
+/* --- Super Wide Screens (4800px+) --- */
+@media (min-width: 4800px) {
+    .app-container {
+        max-width: 100% !important;
+        padding: 20px 4rem 2rem !important;
+        /* Reduced padding */
+        margin-top: 160px !important;
+        height: calc(100vh - 160px) !important;
+        min-height: 0 !important;
+        /* Override base min-height: 100vh */
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+    }
+
+    .rec-grid {
+        gap: 3rem !important;
+        height: 100% !important;
+        padding-bottom: 0 !important;
+    }
+
+    .panel {
+        height: 100% !important;
+        min-height: 0 !important;
+        border-width: 2px !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+
+    .panel-header {
+        font-size: 24px !important;
+        padding: 1rem 2rem !important;
+        flex-shrink: 0 !important;
+        min-height: 60px !important;
+    }
+
+    .panel-body {
+        padding: 1.5rem !important;
+        flex: 1 !important;
+        min-height: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+    }
+
+    /* Fixed Limit Removal: Allow list to fill panel */
+    .scrollable-list {
+        max-height: none !important;
+        flex-grow: 1 !important;
+        height: auto !important;
+    }
+
+    .form-control,
+    .form-select {
+        font-size: 22px !important;
+        padding: 0.8rem !important;
+        height: 50px !important;
+    }
+
+    .form-select {
+        width: 160px !important;
+    }
+
+    .btn {
+        padding: 0 1.5rem !important;
+        font-size: 20px !important;
+        height: 50px !important;
+    }
+
+    .btn-sm {
+        font-size: 16px !important;
+        height: 40px !important;
+        padding: 0 1rem !important;
+    }
+
+    .btn-circle {
+        width: 46px !important;
+        min-width: 46px !important;
+        height: 46px !important;
+        font-size: 24px !important;
+        padding: 0 !important;
+        flex-shrink: 0 !important;
+        border-radius: 50% !important;
+    }
+
+    .list-item {
+        padding: 1rem !important;
+        min-height: 80px !important;
+    }
+
+    .item-title {
+        font-size: 20px !important;
+    }
+
+    .item-subtitle {
+        font-size: 16px !important;
+    }
+
+    .score-badge {
+        font-size: 14px !important;
+        padding: 0.3rem 0.6rem !important;
+    }
+
+    .empty-state p {
+        font-size: 22px !important;
+    }
+
+    .top-section,
+    .bottom-controls {
+        flex-shrink: 0 !important;
+    }
+
+    .pagination-controls {
+        flex-shrink: 0 !important;
+    }
+}
+
+/* --- Extreme Wide Screens (9600px+) --- */
+@media (min-width: 9600px) {
+    .app-container {
+        max-width: 100% !important;
+        padding: 40px 8rem 4rem !important;
+        margin-top: 320px !important;
+        height: calc(100vh - 320px) !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+    }
+
+    .rec-grid {
+        gap: 6rem !important;
+        height: 100% !important;
+    }
+
+    .panel {
+        height: 100% !important;
+        min-height: 0 !important;
+        border-width: 4px !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+
+    .panel-header {
+        font-size: 48px !important;
+        padding: 2rem 4rem !important;
+        flex-shrink: 0 !important;
+        min-height: 120px !important;
+    }
+
+    .panel-body {
+        padding: 3rem !important;
+        flex: 1 !important;
+        min-height: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+    }
+
+    /* Fixed Limit Removal */
+    .scrollable-list {
+        max-height: none !important;
+        flex-grow: 1 !important;
+        height: auto !important;
+    }
+
+    .form-control,
+    .form-select {
+        font-size: 44px !important;
+        padding: 1.6rem !important;
+        height: 100px !important;
+    }
+
+    .form-select {
+        width: 320px !important;
+    }
+
+    .btn {
+        padding: 0 3rem !important;
+        font-size: 40px !important;
+        height: 100px !important;
+    }
+
+    .btn-sm {
+        font-size: 32px !important;
+        height: 80px !important;
+        padding: 0 2rem !important;
+    }
+
+    .btn-circle {
+        width: 92px !important;
+        min-width: 92px !important;
+        height: 92px !important;
+        font-size: 48px !important;
+        padding: 0 !important;
+        flex-shrink: 0 !important;
+        border-radius: 50% !important;
+    }
+
+    .list-item {
+        padding: 2rem !important;
+        min-height: 160px !important;
+    }
+
+    .item-title {
+        font-size: 40px !important;
+        line-height: 1.4 !important;
+    }
+
+    .item-subtitle {
+        font-size: 32px !important;
+    }
+
+    .score-badge {
+        font-size: 28px !important;
+        padding: 0.6rem 1.2rem !important;
+    }
+
+    .empty-state p {
+        font-size: 44px !important;
+    }
+
+    .top-section,
+    .bottom-controls {
+        flex-shrink: 0 !important;
+    }
+}

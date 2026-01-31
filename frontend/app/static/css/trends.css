@@ -29,6 +29,11 @@
     display: block;
     width: 100%;
     height: 100%;
+    /* CRITICAL FIX: Maintain aspect ratio on ultra-wide displays */
+    object-fit: contain;
+    /* Don't stretch, maintain aspect ratio */
+    object-position: center;
+    /* Center the globe */
 }
 
 /* =========================================

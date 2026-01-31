@@ -41,8 +41,6 @@
                     </li>
                     <li><a href="{{ url_for('main.feature', feature_name='choropleth') }}"
                             onclick="toggleMenu()">map</a></li>
-                    <li><a href="{{ url_for('main.feature', feature_name='artist-network') }}"
-                            onclick="toggleMenu()">network</a></li>
                     <li><a href="{{ url_for('main.feature', feature_name='recommendations') }}"
                             onclick="toggleMenu()">recommendations</a></li>
                     <li><a href="{{ url_for('main.feature', feature_name='pattern-recognition') }}"
@@ -56,20 +54,14 @@
         {% block content %}{% endblock %}
     </main>
 
-    {% block footer %}
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="container">
-            <p>apwvr / seminar 2025(26) / group 2</p>
-            <p class="copyright">© 2025 iama - interactive atlas of music analytics</p>
-        </div>
-    </footer>
-    {% endblock %}
+    {% block footer %}{% endblock %}
 
+    {% block scripts %}
     <script src="{{ url_for('static', filename='js/cursor.js') }}"></script>
     <script src="{{ url_for('static', filename='js/audio.js') }}"></script>
     <script src="{{ url_for('static', filename='js/animations.js') }}"></script>
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% endblock %}
 
     <script>
         // Toggle Mobile Menu
