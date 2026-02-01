@@ -6,8 +6,8 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 
 // --- PERFORMANCE CONFIGURATION ---
 const PERF_CONFIG = {
-    MAX_RENDERER_WIDTH: 3840,
-    MAX_RENDERER_HEIGHT: 2160,
+    MAX_RENDERER_WIDTH: 4800,
+    MAX_RENDERER_HEIGHT: 1920,
     MAX_PIXEL_RATIO: 2,
     PARTICLE_COUNT_BASE: 50000,
     PARTICLE_COUNT_SCALE: 1.0,
@@ -46,9 +46,10 @@ scene.fog = new THREE.FogExp2(CONFIG.colors.background, 0.015);
 const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
 camera.position.z = 35;
 
-// --- OPTIMIZED RENDERER SETUP ---
-const actualWidth = Math.min(window.innerWidth, PERF_CONFIG.MAX_RENDERER_WIDTH);
-const actualHeight = Math.min(window.innerHeight, PERF_CONFIG.MAX_RENDERER_HEIGHT);
+// --- OPTIMIZED RENDERER SETUP WITH FULL SCREEN DISPLAY ---
+// Render at lower resolution for performance
+const renderWidth = Math.min(window.innerWidth, PERF_CONFIG.MAX_RENDERER_WIDTH);
+const renderHeight = Math.min(window.innerHeight, PERF_CONFIG.MAX_RENDERER_HEIGHT);
 const pixelRatio = Math.min(window.devicePixelRatio, PERF_CONFIG.MAX_PIXEL_RATIO);
 
 const renderer = new THREE.WebGLRenderer({
@@ -59,19 +60,24 @@ const renderer = new THREE.WebGLRenderer({
     depth: true
 });
 
-renderer.setSize(actualWidth, actualHeight);
+// Set internal rendering resolution (optimized for performance)
+renderer.setSize(renderWidth, renderHeight);
 renderer.setPixelRatio(pixelRatio);
-renderer.domElement.style.width = '100%';
-renderer.domElement.style.height = '100%';
-renderer.domElement.style.objectFit = 'contain';
-renderer.domElement.style.objectPosition = 'center';
+
+// Display canvas at full screen (CSS stretches the lower-res render)
+renderer.domElement.style.width = '100vw';
+renderer.domElement.style.height = '100vh';
+renderer.domElement.style.position = 'absolute';
+renderer.domElement.style.top = '0';
+renderer.domElement.style.left = '0';
+
 canvasContainer.appendChild(renderer.domElement);
 
 // --- OPTIMIZED POST PROCESSING ---
 const renderScene = new RenderPass(scene, camera);
 
-const bloomWidth = actualWidth * PERF_CONFIG.BLOOM_QUALITY_SCALE;
-const bloomHeight = actualHeight * PERF_CONFIG.BLOOM_QUALITY_SCALE;
+const bloomWidth = renderWidth * PERF_CONFIG.BLOOM_QUALITY_SCALE;
+const bloomHeight = renderHeight * PERF_CONFIG.BLOOM_QUALITY_SCALE;
 
 const bloomPass = new UnrealBloomPass(
     new THREE.Vector2(bloomWidth, bloomHeight),
@@ -84,7 +90,7 @@ bloomPass.strength = isUltraWide ? 0.3 : 0.4;
 bloomPass.radius = 0.3;
 
 const composer = new EffectComposer(renderer);
-composer.setSize(actualWidth, actualHeight);
+composer.setSize(renderWidth, renderHeight);
 composer.setPixelRatio(pixelRatio);
 composer.addPass(renderScene);
 composer.addPass(bloomPass);
@@ -406,14 +412,6 @@ const particles = new THREE.Points(geometry, material);
 scene.add(particles);
 
 // --- ENHANCED ANIMATION STATE WITH SECTION MAPPING ---
-// Section order from HTML:
-// 0: hero (galaxy)
-// 1: genre-classification (cone/sprinkles) 
-// 2: trends (green matrix globe)
-// 3: choropleth/map (larger colored globe)
-// 4: recommendations (two clouds)
-// 5: pattern-recognition (audio wave)
-
 const formations = [
     {
         name: 'hero',
@@ -435,16 +433,16 @@ const formations = [
         name: 'trends',
         pos: positions.trends,
         col: colors.trends,
-        camZ: 35,  // Closer to fill screen
-        scale: 1.2, // Slightly larger
+        camZ: 35,
+        scale: 1.2,
         showNet: true
     },
     {
         name: 'map',
         pos: positions.map,
         col: colors.map,
-        camZ: 30,  // MUCH CLOSER - fills screen
-        scale: 1.0, // Already large (radius 9.0)
+        camZ: 30,
+        scale: 1.0,
         showNet: false
     },
     {
@@ -469,22 +467,58 @@ let currentFormationIndex = 0;
 let nextFormationIndex = 0;
 let transitionProgress = 0;
 
-// Enhanced scroll update with section-based triggering
+// Enhanced scroll update - syncs formations to section center positions
 export function updateScroll(scroll, maxScroll) {
-    // Calculate progress through all sections
-    const progress = Math.min(Math.max(scroll / maxScroll, 0), 1);
-    const total = formations.length - 1;
-    const floatIdx = progress * total;
+    // Get section elements
+    const sections = [
+        document.getElementById('hero'),
+        document.getElementById('genre-classification'),
+        document.getElementById('trends'),
+        document.getElementById('choropleth'),
+        document.getElementById('recommendations'),
+        document.getElementById('pattern-recognition')
+    ];
 
-    currentFormationIndex = Math.floor(floatIdx);
-    nextFormationIndex = Math.min(currentFormationIndex + 1, total);
-    transitionProgress = floatIdx - currentFormationIndex;
+    // Calculate scroll position relative to viewport center
+    const scrollPos = scroll;
+    const viewportCenter = window.innerHeight / 2;
 
-    // Debug output (uncomment to verify section alignment)
-    // console.log(`Section: ${formations[currentFormationIndex].name} → ${formations[nextFormationIndex].name} (${(transitionProgress * 100).toFixed(0)}%)`);
+    // Find which sections we're between
+    let targetFormation = 0;
+    let progress = 0;
+
+    for (let i = 0; i < sections.length; i++) {
+        if (!sections[i]) continue;
+
+        const rect = sections[i].getBoundingClientRect();
+        const sectionTop = rect.top + scrollPos;
+        const sectionCenter = sectionTop + rect.height / 2;
+        const distanceToCenter = scrollPos + viewportCenter - sectionCenter;
+
+        // If we're past this section's center
+        if (distanceToCenter > 0) {
+            targetFormation = i;
+
+            // Calculate progress to next section
+            if (i < sections.length - 1 && sections[i + 1]) {
+                const nextRect = sections[i + 1].getBoundingClientRect();
+                const nextSectionTop = nextRect.top + scrollPos;
+                const nextSectionCenter = nextSectionTop + nextRect.height / 2;
+                const totalDistance = nextSectionCenter - sectionCenter;
+
+                if (totalDistance > 0) {
+                    progress = Math.min(1, distanceToCenter / totalDistance);
+                }
+            }
+        }
+    }
+
+    currentFormationIndex = Math.min(targetFormation, formations.length - 1);
+    nextFormationIndex = Math.min(currentFormationIndex + 1, formations.length - 1);
+    transitionProgress = Math.max(0, Math.min(1, progress));
 }
 
-// Alternative: Section-based scroll (more precise alignment)
+// Alternative: Section-based scroll
 export function updateScrollBySection(sectionId) {
     const sectionMap = {
         'hero': 0,
@@ -539,17 +573,13 @@ function animate() {
         const breath = 1 + Math.sin(time * 0.5) * 0.05;
         particles.scale.set(breath, breath, breath);
     } else {
-        // Apply formation-specific scale
         const targetScale = currentSetup.scale * (1 - t) + nextSetup.scale * t;
         particles.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), 0.05);
     }
 
     // THROTTLED PARTICLE UPDATE
     if (state.frameCount % PERF_CONFIG.UPDATE_THROTTLE === 0) {
-        // Easing function
         const easeT = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
-
-        // Adaptive lerp speed
         const LERP_SPEED = state.isAnimating ? 0.08 : 0.05;
 
         const posArr = geometry.attributes.position.array;
@@ -560,11 +590,9 @@ function animate() {
         const sCol = currentSetup.col;
         const eCol = nextSetup.col;
 
-        // Batch update
         for (let i = 0; i < count; i++) {
             const i3 = i * 3;
 
-            // Position interpolation
             const targetPosX = sPos[i3] * (1 - easeT) + ePos[i3] * easeT;
             const targetPosY = sPos[i3 + 1] * (1 - easeT) + ePos[i3 + 1] * easeT;
             const targetPosZ = sPos[i3 + 2] * (1 - easeT) + ePos[i3 + 2] * easeT;
@@ -573,7 +601,6 @@ function animate() {
             posArr[i3 + 1] += (targetPosY - posArr[i3 + 1]) * LERP_SPEED;
             posArr[i3 + 2] += (targetPosZ - posArr[i3 + 2]) * LERP_SPEED;
 
-            // Color interpolation
             const targetColR = sCol[i3] * (1 - easeT) + eCol[i3] * easeT;
             const targetColG = sCol[i3 + 1] * (1 - easeT) + eCol[i3 + 1] * easeT;
             const targetColB = sCol[i3 + 2] * (1 - easeT) + eCol[i3 + 2] * easeT;
@@ -587,7 +614,7 @@ function animate() {
         geometry.attributes.color.needsUpdate = true;
     }
 
-    // Camera interpolation with formation-specific distance
+    // Camera interpolation
     const easeT = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
     const targetZ = currentSetup.camZ * (1 - easeT) + nextSetup.camZ * easeT;
     camera.position.z += (targetZ - camera.position.z) * 0.03;
@@ -635,17 +662,23 @@ let resizeTimeout;
 window.addEventListener('resize', () => {
     clearTimeout(resizeTimeout);
     resizeTimeout = setTimeout(() => {
-        const newActualWidth = Math.min(window.innerWidth, PERF_CONFIG.MAX_RENDERER_WIDTH);
-        const newActualHeight = Math.min(window.innerHeight, PERF_CONFIG.MAX_RENDERER_HEIGHT);
+        const newRenderWidth = Math.min(window.innerWidth, PERF_CONFIG.MAX_RENDERER_WIDTH);
+        const newRenderHeight = Math.min(window.innerHeight, PERF_CONFIG.MAX_RENDERER_HEIGHT);
 
+        // Update camera aspect ratio to match ACTUAL screen
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
 
-        renderer.setSize(newActualWidth, newActualHeight);
+        // Update renderer to render at optimized resolution
+        renderer.setSize(newRenderWidth, newRenderHeight);
 
-        const newBloomWidth = newActualWidth * PERF_CONFIG.BLOOM_QUALITY_SCALE;
-        const newBloomHeight = newActualHeight * PERF_CONFIG.BLOOM_QUALITY_SCALE;
-        composer.setSize(newActualWidth, newActualHeight);
+        // Keep canvas displayed at full screen
+        renderer.domElement.style.width = '100vw';
+        renderer.domElement.style.height = '100vh';
+
+        const newBloomWidth = newRenderWidth * PERF_CONFIG.BLOOM_QUALITY_SCALE;
+        const newBloomHeight = newRenderHeight * PERF_CONFIG.BLOOM_QUALITY_SCALE;
+        composer.setSize(newRenderWidth, newRenderHeight);
 
         bloomPass.resolution.set(newBloomWidth, newBloomHeight);
     }, 200);

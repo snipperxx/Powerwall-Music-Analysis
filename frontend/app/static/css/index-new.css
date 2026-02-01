@@ -7,6 +7,14 @@
     --accent-dim: rgba(0, 255, 136, 0.1);
     --accent2: #ff0088;
     --font-main: 'ibm plex mono', monospace;
+    --header-height: 81px;
+}
+
+/* Update header height for larger screens */
+@media (min-width: 5000px) {
+    :root {
+        --header-height: 277px;
+    }
 }
 
 body {
@@ -17,10 +25,9 @@ body {
     overflow-x: hidden;
     font-family: var(--font-main);
     user-select: none;
-    /* Disable text selection */
 }
 
-/* OPTIMIZED CANVAS CONTAINER - Prevents stretching on ultra-wide */
+/* OPTIMIZED CANVAS CONTAINER - Full screen on all displays */
 #canvas-container {
     position: fixed;
     top: 0;
@@ -38,12 +45,14 @@ body {
     background: var(--black);
 }
 
-/* CRITICAL: Ensure Three.js canvas maintains aspect ratio */
+/* Canvas fills entire screen - renderer handles performance optimization */
 #canvas-container canvas {
-    object-fit: contain !important;
-    object-position: center !important;
-    max-width: 100%;
-    max-height: 100%;
+    display: block;
+    width: 100vw !important;
+    height: 100vh !important;
+    position: absolute;
+    top: 0;
+    left: 0;
 }
 
 #canvas-container.loaded {
@@ -73,6 +82,29 @@ body {
     transform: translateY(20px);
     opacity: 0;
     transition: all 0.8s ease;
+}
+
+/* Better readability on ultra-wide */
+@media (min-width: 5000px) {
+    .section-content {
+        max-width: 800px;
+        padding: 3rem;
+    }
+
+    .section-content h2 {
+        font-size: 4rem;
+    }
+
+    .section-content p {
+        font-size: 1.3rem;
+    }
+}
+
+@media (min-width: 9000px) {
+    .section-content {
+        max-width: 1000px;
+        padding: 4rem;
+    }
 }
 
 .section.active .section-content {
@@ -121,7 +153,6 @@ h1.hero-title {
     font-weight: 800;
     margin: 0;
     color: var(--accent);
-    /* Accent Green */
     letter-spacing: -0.05em;
     text-align: center;
     white-space: nowrap;
@@ -133,13 +164,31 @@ h1.hero-title {
     font-weight: 400;
     letter-spacing: 0.2em;
     color: var(--accent);
-    /* Accent Green */
     opacity: 1;
-    /* Increased opacity for glow visibility */
     margin-top: 1rem;
     text-transform: uppercase;
     text-shadow: 0 0 15px var(--accent-dim), 0 0 30px rgba(0, 255, 136, 0.4);
-    /* Glow */
+}
+
+/* Scale hero text appropriately on ultra-wide */
+@media (min-width: 5000px) {
+    h1.hero-title {
+        font-size: clamp(6rem, 15vw, 12rem);
+    }
+
+    .hero-subtitle {
+        font-size: clamp(1rem, 1.5vw, 1.8rem);
+    }
+}
+
+@media (min-width: 9000px) {
+    h1.hero-title {
+        font-size: clamp(5rem, 10vw, 10rem);
+    }
+
+    .hero-subtitle {
+        font-size: clamp(0.9rem, 1vw, 1.5rem);
+    }
 }
 
 /* Bottom Bar */
@@ -162,14 +211,12 @@ h1.hero-title {
     font-weight: 600;
     letter-spacing: 1px;
     color: var(--accent);
-    /* Green */
 }
 
 .scroll-line {
     width: 100%;
     height: 1px;
     background: var(--accent-dim);
-    /* Green Dim */
     position: relative;
     overflow: hidden;
 }
@@ -182,7 +229,6 @@ h1.hero-title {
     width: 100%;
     height: 100%;
     background: var(--accent);
-    /* Green Bright */
     transform: translateX(-100%);
     animation: scrollLine 2s infinite;
 }
@@ -206,7 +252,6 @@ h1.hero-title {
     font-size: 0.9rem;
     line-height: 1.4;
     color: var(--accent);
-    /* Green */
     text-transform: uppercase;
     display: none;
 }
@@ -330,10 +375,20 @@ p {
     margin-top: 10vh;
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     min-height: 100vh;
-    /* Full Height */
     display: flex;
     flex-direction: column;
     justify-content: center;
+}
+
+/* Better centering on ultra-wide screens */
+@media (min-width: 5000px) {
+    .footer-section {
+        padding: 4rem 8%;
+    }
+
+    .footer-content {
+        max-width: 2400px;
+    }
 }
 
 .footer-content {
@@ -344,14 +399,11 @@ p {
     flex-direction: column;
     justify-content: space-between;
     flex-grow: 1;
-    padding-top: 81px !important
-        /* Fill the section */
 }
 
 .footer-top {
     display: flex;
     flex-direction: column;
-    /* Stack Title above Button */
     justify-content: space-between;
     align-items: flex-start;
     gap: 4rem;
@@ -361,14 +413,67 @@ p {
 .footer-title {
     font-family: var(--font-main);
     font-size: clamp(6rem, 20vw, 14rem);
-    /* Massive Size increase */
     line-height: 0.8;
     font-weight: 900;
     margin: 0;
+    margin-top: calc(var(--header-height) * 1.2);
     text-transform: uppercase;
     letter-spacing: -0.05em;
     color: #ffffff;
     width: 100%;
+}
+
+/* Better spacing on ultra-wide screens */
+@media (min-width: 5000px) {
+    .footer-title {
+        font-size: clamp(8rem, 18vw, 20rem);
+        margin-top: var(--header-height);
+        max-width: none;
+        width: 100%;
+    }
+
+    .footer-top {
+        gap: 6rem;
+        max-width: 2400px;
+        margin: 0 auto;
+    }
+
+    .footer-grid {
+        gap: 6rem;
+        margin-top: 6rem;
+        padding-top: 4rem;
+        max-width: 2400px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+}
+
+/* Extreme ultra-wide screens (9600px+) */
+@media (min-width: 9000px) {
+    .footer-title {
+        font-size: clamp(10rem, 20vw, 28rem);
+        letter-spacing: -0.03em;
+        margin-top: var(--header-height);
+        max-width: none;
+    }
+
+    .footer-section {
+        padding: 6rem 10%;
+    }
+
+    .footer-content {
+        max-width: 3200px;
+    }
+
+    .footer-top {
+        max-width: 3200px;
+    }
+
+    .footer-grid {
+        max-width: 3200px;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8rem;
+    }
 }
 
 .footer-btn {
@@ -410,7 +515,6 @@ p {
 .footer-col h3 {
     font-size: 0.8rem;
     color: var(--accent);
-    /* Accent Header */
     margin-bottom: 1rem;
     opacity: 0.8;
 }
