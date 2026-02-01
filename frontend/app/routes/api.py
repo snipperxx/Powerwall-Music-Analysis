@@ -1,5 +1,7 @@
 import json
 import traceback
+import requests
+import os
 
 from flask import Blueprint, jsonify, request, current_app, send_from_directory
 from rapidfuzz import process, fuzz
@@ -459,3 +461,64 @@ def get_stats():
         'genre_counts': genre_counts,
         'year_range': year_range if year_range[0] < 9999 else [0, 0]
     })
+
+
+# --- BACKEND PROXY (Fixes CORS/Mixed Content in Production) ---
+# This forwards requests from Frontend (Port 3000) -> Backend (Port 8000)
+# Browser -> Frontend /api/search -> Backend /api/search
+
+BACKEND_HOST = os.environ.get('BACKEND_URL', 'http://iama-backend:8000')
+
+def proxy_to_backend(path):
+    url = f"{BACKEND_HOST}/api/{path}"
+    
+    # Forward headers (excluding Host to avoid confusion)
+    headers = {k: v for k, v in request.headers if k.lower() != 'host'}
+    
+    try:
+        if request.method == 'GET':
+            resp = requests.get(url, params=request.args, cookies=request.cookies, headers=headers)
+        elif request.method == 'POST':
+            # Forward JSON if present, else form data? Usually JSON for this app.
+            json_data = request.get_json(silent=True)
+            resp = requests.post(url, json=json_data, cookies=request.cookies, headers=headers)
+        elif request.method == 'PUT':
+            json_data = request.get_json(silent=True)
+            resp = requests.put(url, json=json_data, cookies=request.cookies, headers=headers)
+        elif request.method == 'DELETE':
+            resp = requests.delete(url, cookies=request.cookies, headers=headers)
+        else:
+            return jsonify({'error': 'Method not supported'}), 405
+
+        # Filter out hop-by-hop headers
+        excluded_headers = ['content-encoding', 'content-length', 'transfer-encoding', 'connection']
+        headers_out = [(k, v) for k, v in resp.headers.items() if k.lower() not in excluded_headers]
+
+        # Return response with same content, status, and headers (including Set-Cookie)
+        return current_app.response_class(
+            response=resp.content,
+            status=resp.status_code,
+            headers=headers_out
+        )
+    except Exception as e:
+        current_app.logger.error(f"Proxy Error to {url}: {str(e)}")
+        return jsonify({'error': 'Backend unavailable', 'detail': str(e)}), 502
+
+# Proxy Routes matching Backend Rec API
+@bp.route('/search', methods=['GET'])
+def proxy_search(): return proxy_to_backend('search')
+
+@bp.route('/history', methods=['GET'])
+def proxy_history(): return proxy_to_backend('history')
+
+@bp.route('/history/add', methods=['POST'])
+def proxy_history_add(): return proxy_to_backend('history/add')
+
+@bp.route('/clear', methods=['POST'])
+def proxy_clear(): return proxy_to_backend('clear')
+
+@bp.route('/predict', methods=['GET'])
+def proxy_predict(): return proxy_to_backend('predict')
+
+@bp.route('/compare', methods=['POST'])
+def proxy_compare(): return proxy_to_backend('compare')
