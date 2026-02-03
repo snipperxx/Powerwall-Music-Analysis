@@ -41,3 +41,7 @@ def serve_assets(filename):
 @bp.route('/favicon.ico')
 def favicon():
     return send_from_directory(Config.FRONTEND_DIR / "assets", "favicon.ico")
+
+@bp.route('/audio/<path:filename>')
+def serve_audio(filename):
+    return send_from_directory(Config.FRONTEND_DIR / "audio", filename)
